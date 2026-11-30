@@ -1,0 +1,28 @@
+[
+  {
+    "id": "br_b3_abertura_conta_custos_emolumentos",
+    "market": "BR",
+    "topic": "Custos Operacionais na B3 (Emolumentos, Corretagem, ISS) e Abertura de Conta",
+    "pergunta": "Quais são todas as taxas e custos para operar na B3 (Emolumentos, Taxa de Liquidação, Corretagem e ISS)?",
+    "variações": [
+      "Quais taxas aparecem na nota de corretagem da B3?",
+      "O que são emolumentos e taxa de liquidação da B3?",
+      "Como abrir conta em corretora no Brasil para operar na B3?"
+    ],
+    "resposta": "Para operar no mercado brasileiro, você abre conta em uma **CTVM/DTVM (Corretora ou Distribuidora de Títulos e Valores Mobiliários)** autorizada pelo Banco Central e pela CVM e preenche seu perfil de *Suitability* (Conservador, Moderado ou Arrojado).\n\nEm toda operação na **B3**, a **Nota de Corretagem** (padrão SINACOR) discrimina dois grupos de custos:\n\n1. **Taxas da Bolsa (Cobradas pela B3 — obrigatórias mesmo em corretoras 'taxa zero')**:\n   - **Taxa de Negociação (Emolumentos)** + **Taxa de Liquidação (CBLC)**: No mercado à vista de ações, FIIs, ETFs e BDRs, somam aproximadamente **`0,03%` sobre o volume financeiro** da operação em Swing Trade (e cerca de `0,02%` a `0,023%` em Day Trade, variando por faixa de volume).\n   - **Taxa de Registro (Opções e Futuros)**: Aplicável a derivativos e minicontratos.\n2. **Custos da Corretora e Impostos sobre Serviço**:\n   - **Taxa de Corretagem**: Pode ser **Zero** (muito comum hoje no Brasil para ações, FIIs e minicontratos com RLP ativo), **Fixa por Ordem** (ex.: R$ 2,90 a R$ 4,90 por ordem executada) ou **Tabela Bovespa / Percentual** (acionada geralmente quando a ordem é executada pela Mesa de Operações ou por zeragem de risco).\n   - **ISS (Imposto Sobre Serviços)**: Incide apenas quando há cobrança de corretagem (geralmente 2% a 5% sobre o valor da corretagem).\n3. **Custo de Custódia no Tesouro Direto**:\n   - Taxa da B3 de **`0,20% ao ano`** sobre o valor investido (com isenção nos primeiros R$ 10.000,00 exclusivamente no **Tesouro Selic**).",
+    "tags": ["b3", "custos", "taxas", "emolumentos", "taxa de liquidacao", "nota de corretagem", "sinacor", "corretagem", "iss", "suitability"]
+  },
+  {
+    "id": "br_b3_plataformas_profit_tryd_homebroker",
+    "market": "BR",
+    "topic": "Plataformas Operacionais no Brasil (Home Broker, Profit, Tryd e RLP)",
+    "pergunta": "Quais plataformas são usadas para operar na B3 (Home Broker, Profit, Tryd) e o que é o RLP?",
+    "variações": [
+      "Qual a diferença entre operar pelo Home Broker e pelo Profit (Nelogica) na B3?",
+      "O que é RLP (Retail Liquidity Provider) nos minicontratos WIN e WDO?",
+      "Como funciona leitura de fluxo (Tape Reading) e SuperDOM na B3?"
+    ],
+    "resposta": "No Brasil, a escolha da ferramenta operacional na **B3** depende do estilo do investidor ou trader:\n\n1. **Home Broker (Web / App da Corretora)**:\n   - Voltado para investidores de **Buy & Hold** e **Swing Trade** em Ações, FIIs, ETFs, BDRs e Renda Fixa. Permite envio simples de ordens limitadas, a mercado e stop, além de acompanhamento de custódia.\n2. **Plataformas Profissionais de Desktop (Profit — Nelogica, Tryd, MetaTrader 5)**:\n   - Utilizadas para **Day Trade**, **Swing Trade técnico** e **Leitura de Fluxo (*Tape Reading*)** em ações, opções e futuros (`WIN`/`WDO`).\n   - Recursos principais:\n     - **Chart Trading e SuperDOM**: Envio e arraste de ordens diretamente no gráfico ou na escada de preços (*DOM — Depth of Market*).\n     - **Ordens OCO (*One Cancels the Other*)**: Envia a ordem de entrada já vinculada automaticamente ao **Stop Gain** e ao **Stop Loss** (quando um é executado, o outro é cancelado).\n     - **Times & Trades e Book de Ofertas**: Mostra o histórico de agressões de compra e venda e a fila de liquidez.\n3. **O que é o RLP (*Retail Liquidity Provider*) na B3**:\n   - É um mecanismo regulado pela B3 para os minicontratos **`WIN` e `WDO`** em que a própria corretora (ou formador de mercado parceiro) pode atuar como contraparte das ordens a mercado ou agressoras da pessoa física, desde que ofereça preço igual ou melhor que o topo do livro da B3. A maioria das corretoras oferece **corretagem zero e plataforma Profit gratuita** para clientes que mantêm o RLP ativo.",
+    "tags": ["b3", "home broker", "profit", "nelogica", "tryd", "metatrader", "rlp", "oco", "superdom", "tape reading"]
+  }
+]

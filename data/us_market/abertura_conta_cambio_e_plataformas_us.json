@@ -1,0 +1,28 @@
+[
+  {
+    "id": "us_abertura_conta_cambio_plataformas",
+    "market": "US",
+    "topic": "Abertura de Conta nos EUA, Remessa Cambial (Spread/IOF) e Plataformas (Thinkorswim, IBKR, TradingView)",
+    "pergunta": "Como um brasileiro abre conta para operar nos EUA, como funciona a remessa cambial e quais são as principais plataformas operacionais?",
+    "variações": [
+      "Quais corretoras e plataformas usar para operar no mercado americano (Interactive Brokers, Charles Schwab, Thinkorswim)?",
+      "Como funciona o câmbio, IOF e spread para enviar dólares para corretora nos EUA?",
+      "Como transferir recursos via ACH ou Wire para corretora americana?"
+    ],
+    "resposta": "Para um residente no Brasil operar diretamente nas bolsas americanas (**NYSE, NASDAQ, CBOE, CME**), o processo envolve três etapas práticas:\n\n1. **Abertura de Conta Internacional (*Non-Resident Account*)**:\n   - **Corretoras Globais / Americanas Tradicionais**: **Interactive Brokers (IBKR)**, **Charles Schwab International** (integra a plataforma **thinkorswim**), **Tastytrade** (especializada em Options e Futures).\n   - **Corretoras Focadas em Brasileiros (com câmbio Pix integrado)**: **Avenue**, **BTG Internacional**, **XP Internacional**, **Banco Inter Global**, **Nomad** (operando em parceria com *clearing brokers* americanas como Apex Clearing ou DriveWealth, todas cobertas pelo **SIPC até US$ 500 mil**).\n   - Documentos exigidos: Passaporte ou CNH/RG, comprovante de residência no Brasil e assinatura digital do formulário **`W-8BEN`**.\n2. **Câmbio e Remessa (`BRL -> USD`)**:\n   - Ao converter Reais para Dólares para investimento, o custo total (VET — Valor Efetivo Total) é composto pela **Cotação do Dólar Comercial (PTAX/Spot) + Spread Cambial** da instituição + **IOF** aplicável à operação cambial.\n   - O depósito chega à conta de investimento via **ACH** (transferência doméstica americana gratuita entre sua conta bancária em dólar e a corretora) ou **Wire Transfer**.\n3. **Principais Plataformas Operacionais nos EUA**:\n   - **thinkorswim (Charles Schwab)**: Referência mundial em análise gráfica, *Options Chains*, perfil de risco de opções e *Level 2*.\n   - **Trader Workstation — TWS (Interactive Brokers)**: Plataforma institucional com acesso a ações, opções, futuros, títulos públicos (Treasuries) e bolsas globais.\n   - **TradingView & Webull**: Gráficos em nuvem com execução integrada diretamente via *broker API*.",
+    "tags": ["abrir conta eua", "corretora americana", "interactive brokers", "ibkr", "charles schwab", "thinkorswim", "tastytrade", "avenue", "cambio", "iof", "spread cambial", "ach", "wire"]
+  },
+  {
+    "id": "us_calendario_macro_fomc_payroll_cpi_earnings",
+    "market": "US",
+    "topic": "Indicadores Macroeconômicos dos EUA (FOMC/Fed, Payroll, CPI) e Temporada de Balanços (Earnings Season)",
+    "pergunta": "Como os indicadores americanos (FOMC/Fed, Payroll, CPI) e a Earnings Season impactam a operação nas bolsas dos EUA?",
+    "variações": [
+      "O que são FOMC, Non-Farm Payroll e CPI no mercado americano?",
+      "Como funciona a temporada de resultados (Earnings Season) nas bolsas americanas?",
+      "Por que as ações americanas se movem forte no Pre-Market e After-Hours durante o Earnings?"
+    ],
+    "resposta": "Ao operar no mercado americano, a volatilidade e a direção das tendências são fortemente guiadas pelo calendário macroeconômico e pela temporada de balanços:\n\n1. **Principais Eventos Macroeconômicos (Horário ET)**:\n   - **FOMC (*Federal Open Market Committee* — Federal Reserve / Fed)**: Reúne-se 8 vezes por ano para definir a taxa básica de juros dos EUA (**Fed Funds Rate**). A decisão sai às `02:00 PM ET`, seguida pela coletiva do presidente do Fed às `02:30 PM ET`.\n   - **Non-Farm Payroll (NFP — Relatório de Emprego)**: Divulgado geralmente na **1ª sexta-feira de cada mês às `08:30 AM ET`** (durante o *Pre-Market*), medindo a criação de empregos e taxa de desemprego.\n   - **CPI (*Consumer Price Index*) e PCE**: Principais indicadores de inflação americana, divulgados às **`08:30 AM ET`**.\n2. **Earnings Season (Temporada de Balanços Trimestrais — `10-Q` e `10-K`)**:\n   - Ocorre quatro vezes por ano (janeiro/fevereiro, abril/maio, julho/agosto e outubro/novembro).\n   - As empresas americanas divulgam seus resultados **fora do pregão regular**: ou **BMO (*Before Market Open* — entre `06:00 AM e 09:00 AM ET`)** ou **AMC (*After Market Close* — logo após as `04:00 PM ET`)**.\n   - O mercado reage instantaneamente no **Pre-Market** ou **After-Hours** comparando três números com o consenso de Wall Street: **EPS (*Earnings Per Share* — Lucro por Ação)**, **Revenue (Receita)** e principalmente o **Guidance (Projeção futura da empresa)**.",
+    "tags": ["fomc", "fed", "federal reserve", "payroll", "nfp", "cpi", "pce", "inflacao eua", "earnings", "earnings season", "eps", "guidance", "bmo", "amc", "10-k", "10-q"]
+  }
+]

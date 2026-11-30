@@ -1,0 +1,846 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+
+type ForcedMarketMode = 'AUTO' | 'BR' | 'US' | 'CROSS';
+type LLMProviderId = 'gemini' | 'openai' | 'anthropic' | 'groq' | 'openrouter';
+
+interface Citation {
+  id: string;
+  title: string;
+  market: 'BR' | 'US' | 'SHARED';
+  topic: string;
+  sourceFile: string;
+  score: number;
+  snippet: string;
+}
+
+interface UIMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt?: string;
+  route?: string;
+  attendant?: string;
+  citations?: Citation[];
+  providerUsed?: string;
+  modelUsed?: string;
+  durationMs?: number;
+  disclaimer?: string;
+  orchestratorReasoning?: string;
+  isLiveLLM?: boolean;
+}
+
+const PROVIDER_MODELS: Record<LLMProviderId, string[]> = {
+  gemini: [
+    'gemini-3.1-flash-lite',
+    'gemini-3-flash-preview',
+    'gemini-flash-lite-latest',
+    'gemini-3.8-flash',
+  ],
+  openai: ['gpt-4o-mini', 'gpt-4o'],
+  anthropic: ['claude-3-5-haiku-latest', 'claude-3-7-sonnet-latest'],
+  groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+  openrouter: [
+    'google/gemini-2.0-flash-001',
+    'openai/gpt-4o-mini',
+    'anthropic/claude-3.5-haiku',
+  ],
+};
+
+const QUICK_PROMPTS: Array<{
+  marketBadge: string;
+  label: string;
+  prompt: string;
+}> = [
+  {
+    marketBadge: '🇧🇷 B3',
+    label: 'Lote padrão vs. fracionário na B3',
+    prompt:
+      'Tenho R$ 500 para começar: como funcionam o lote padrão e o mercado fracionário para comprar ações na B3?',
+  },
+  {
+    marketBadge: '🇧🇷 B3',
+    label: 'Minicontratos WIN e WDO e RLP na B3',
+    prompt:
+      'Como funcionam na prática os minicontratos futuros de Mini-Índice (WIN) e Mini-Dólar (WDO) e o que é o RLP?',
+  },
+  {
+    marketBadge: '🇧🇷 B3',
+    label: 'Aluguel de Ações (BTC) e Venda a Descoberto',
+    prompt:
+      'Como posso ganhar renda extra alugando minhas ações na B3 (BTC) ou operar vendido (Short)?',
+  },
+  {
+    marketBadge: '🇧🇷 B3',
+    label: 'Imposto de Renda, isenção de R$ 20 mil e DARF',
+    prompt:
+      'Vendi ações e FIIs neste mês: como funciona a isenção de R$ 20 mil e quando preciso pagar o DARF 6015?',
+  },
+  {
+    marketBadge: '🇺🇸 EUA',
+    label: 'Regra PDT (US$ 25.000) e Conta Cash vs. Margin',
+    prompt:
+      'Quero fazer Day Trade nos Estados Unidos com US$ 2.000: como a regra PDT de US$ 25.000 me afeta e qual a alternativa na Conta Cash?',
+  },
+  {
+    marketBadge: '🇺🇸 EUA',
+    label: 'Stocks, ETFs, REITs e Fractional Shares',
+    prompt:
+      'Como funcionam as Fractional Shares (frações de ações), ETFs e REITs para operar nas bolsas americanas?',
+  },
+  {
+    marketBadge: '🇺🇸 EUA',
+    label: 'Tributação W-8BEN e ETFs Irlandeses (UCITS)',
+    prompt:
+      'Como funciona o formulário W-8BEN, os 30% de imposto sobre dividendos nos EUA e a alternativa dos ETFs Irlandeses (UCITS)?',
+  },
+  {
+    marketBadge: '🌐 BR vs US',
+    label: 'Comparativo completo B3 vs. NYSE/NASDAQ',
+    prompt:
+      'Quais são as principais diferenças práticas entre operar no mercado financeiro brasileiro (B3) e no mercado financeiro americano (NYSE/NASDAQ)?',
+  },
+  {
+    marketBadge: '🌐 BR vs US',
+    label: 'Investir via BDR na B3 vs. Corretora nos EUA',
+    prompt:
+      'Qual a diferença operacional e tributária entre investir em empresas americanas via BDR na B3 ou abrindo conta direto nos EUA?',
+  },
+];
+
+function renderInlineFormatting(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return <code key={i}>{part.slice(1, -1)}</code>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={i}>{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedMarkdown({ content }: { content: string }) {
+  const blocks = content.split('\n\n');
+
+  return (
+    <div className="markdown-body">
+      {blocks.map((block, bIdx) => {
+        const trimmed = block.trim();
+        if (!trimmed) return null;
+
+        // Renderização de Tabelas Markdown
+        const lines = trimmed.split('\n').map((l) => l.trim());
+        if (
+          lines.length >= 2 &&
+          lines[0].startsWith('|') &&
+          lines[1].includes('---')
+        ) {
+          const headerCells = lines[0]
+            .split('|')
+            .map((c) => c.trim())
+            .filter(Boolean);
+          const bodyRows = lines.slice(2).map((row) =>
+            row
+              .split('|')
+              .map((c) => c.trim())
+              .filter(Boolean)
+          );
+
+          return (
+            <div key={bIdx} className="markdown-table-wrap">
+              <table className="markdown-table">
+                <thead>
+                  <tr>
+                    {headerCells.map((h, hIdx) => (
+                      <th key={hIdx}>{renderInlineFormatting(h)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {bodyRows.map((row, rIdx) => (
+                    <tr key={rIdx}>
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx}>{renderInlineFormatting(cell)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+
+        // Títulos ### ou ####
+        if (trimmed.startsWith('### ')) {
+          return (
+            <h3 key={bIdx}>
+              {renderInlineFormatting(trimmed.replace(/^###\s+/, ''))}
+            </h3>
+          );
+        }
+
+        // Lista de itens
+        if (lines.every((l) => /^(-|\*|\d+\.)\s+/.test(l))) {
+          return (
+            <ul key={bIdx}>
+              {lines.map((line, lIdx) => (
+                <li key={lIdx}>
+                  {renderInlineFormatting(
+                    line.replace(/^(-|\*|\d+\.)\s+/, '')
+                  )}
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        // Bloco misto com título/introdução + itens de lista
+        if (lines.length > 1 && lines.some((l) => /^(-|\*|\d+\.)\s+/.test(l))) {
+          return (
+            <div key={bIdx} style={{ marginBottom: '0.65rem' }}>
+              {lines.map((line, lIdx) => {
+                if (/^(-|\*|\d+\.)\s+/.test(line)) {
+                  return (
+                    <div
+                      key={lIdx}
+                      style={{ paddingLeft: '1rem', marginTop: '0.28rem' }}
+                    >
+                      •{' '}
+                      {renderInlineFormatting(
+                        line.replace(/^(-|\*|\d+\.)\s+/, '')
+                      )}
+                    </div>
+                  );
+                }
+                return (
+                  <p key={lIdx} style={{ marginTop: '0.35rem' }}>
+                    {renderInlineFormatting(line)}
+                  </p>
+                );
+              })}
+            </div>
+          );
+        }
+
+        return <p key={bIdx}>{renderInlineFormatting(trimmed)}</p>;
+      })}
+    </div>
+  );
+}
+
+export default function SuperAgentePage() {
+  const [sessionId, setSessionId] = useState<string>('sess_init');
+  const [forcedMarket, setForcedMarket] = useState<ForcedMarketMode>('AUTO');
+  const [provider, setProvider] = useState<LLMProviderId>('gemini');
+  const [model, setModel] = useState<string>('gemini-3.1-flash-lite');
+  const [apiKey, setApiKey] = useState<string>('');
+  const [serverKeysConfigured, setServerKeysConfigured] = useState<
+    Record<string, boolean>
+  >({});
+  const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
+  const [inputText, setInputText] = useState<string>('');
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [feedbackStatus, setFeedbackStatus] = useState<string | null>(null);
+  const [threadResetIndex, setThreadResetIndex] = useState<number>(1);
+  const [messages, setMessages] = useState<UIMessage[]>([
+    {
+      id: 'welcome_1',
+      role: 'assistant',
+      attendant: 'CROSS_MARKET_ORCHESTRATOR',
+      route: 'GREETING_OR_FEEDBACK',
+      content:
+        'Olá! Sou o **SuperAgente Financeiro (BR & US)**.\n\nConto com um **Orquestrador Multi-Agente** e especialistas dedicados ao **Mercado Financeiro Brasileiro (B3 🇧🇷)** e ao **Mercado Financeiro Americano (NYSE / NASDAQ / CME 🇺🇸)** fundamentados em **33 fontes RAG**.\n\nEscolha uma pergunta ao lado ou digite sua dúvida abaixo!',
+    },
+  ]);
+
+  const messagesAreaRef = useRef<HTMLDivElement | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  function scrollToBottom(behavior: ScrollBehavior = 'smooth') {
+    if (messagesAreaRef.current) {
+      messagesAreaRef.current.scrollTo({
+        top: messagesAreaRef.current.scrollHeight,
+        behavior,
+      });
+    }
+    messagesEndRef.current?.scrollIntoView({ behavior, block: 'end' });
+  }
+
+  // Rolagem automática sempre que uma nova mensagem chega ou o loading inicia/termina
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      scrollToBottom('smooth');
+    }, 40);
+    return () => clearTimeout(timer);
+  }, [messages, isLoading]);
+
+  // Inicializa sessionId, carrega config BYOK do localStorage e consulta status das chaves no servidor
+  useEffect(() => {
+    setSessionId(`sess_${Math.random().toString(36).slice(2, 10)}`);
+
+    try {
+      const saved = localStorage.getItem('superagente_byok_config');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.provider) setProvider(parsed.provider);
+        if (
+          parsed.model &&
+          parsed.model !== 'gemini-2.5-flash' &&
+          parsed.model !== 'gemini-2.0-flash'
+        ) {
+          setModel(parsed.model);
+        }
+        if (parsed.apiKey) setApiKey(parsed.apiKey);
+      }
+    } catch {
+      // ignore localStorage read errors
+    }
+
+    fetch('/api/knowledge')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.serverKeysConfigured) {
+          setServerKeysConfigured(data.serverKeysConfigured);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  function saveByokSettings(
+    nextProvider: LLMProviderId,
+    nextModel: string,
+    nextKey: string
+  ) {
+    setProvider(nextProvider);
+    setModel(nextModel);
+    setApiKey(nextKey);
+    try {
+      localStorage.setItem(
+        'superagente_byok_config',
+        JSON.stringify({
+          provider: nextProvider,
+          model: nextModel,
+          apiKey: nextKey,
+        })
+      );
+    } catch {
+      // ignore localStorage write errors
+    }
+  }
+
+  const isCurrentProviderKeyReady =
+    Boolean(apiKey.trim()) || Boolean(serverKeysConfigured[provider]);
+
+  async function sendMessage(textToSend?: string) {
+    const text = (textToSend ?? inputText).trim();
+    if (!text || isLoading) return;
+
+    const nowIso = new Date().toISOString();
+    const userMsg: UIMessage = {
+      id: `u_${Date.now()}`,
+      role: 'user',
+      content: text,
+      createdAt: nowIso,
+    };
+
+    const activeClientHistory = messages
+      .slice(threadResetIndex)
+      .slice(-6)
+      .map((m) => ({
+        id: m.id,
+        role: m.role,
+        content: m.content,
+        createdAt: m.createdAt || nowIso,
+        route: m.route,
+        attendant: m.attendant,
+      }));
+
+    setMessages((prev) => [...prev, userMsg]);
+    if (!textToSend) {
+      setInputText('');
+    }
+    setIsLoading(true);
+    setFeedbackStatus(null);
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          message: text,
+          forcedMarket,
+          clientHistory: activeClientHistory,
+          providerConfig: {
+            provider,
+            model,
+            apiKey: apiKey.trim() || undefined,
+          },
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `err_${Date.now()}`,
+            role: 'assistant',
+            attendant: 'SYSTEM_FEEDBACK_HANDLER',
+            content: `⚠️ **Erro (${data?.error?.code || response.status})**: ${
+              data?.error?.message || 'Não foi possível processar a solicitação.'
+            }`,
+          },
+        ]);
+        return;
+      }
+
+      const assistantMsg: UIMessage = {
+        id: data.requestId || `a_${Date.now()}`,
+        role: 'assistant',
+        content: data.message,
+        createdAt: new Date().toISOString(),
+        route: data.route,
+        attendant: data.attendant,
+        citations: data.citations || [],
+        providerUsed: data.providerUsed,
+        modelUsed: data.modelUsed,
+        durationMs: data.durationMs,
+        disclaimer: data.disclaimer,
+        orchestratorReasoning: data.orchestratorReasoning,
+        isLiveLLM: data.isLiveLLM,
+      };
+
+      setMessages((prev) => {
+        const next = [...prev, assistantMsg];
+        if (
+          data.attendant === 'SYSTEM_FEEDBACK_HANDLER' &&
+          (text.includes('👍') || text.includes('👎'))
+        ) {
+          setThreadResetIndex(next.length);
+        }
+        return next;
+      });
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err_net_${Date.now()}`,
+          role: 'assistant',
+          content: '⚠️ Falha de conexão ao comunicar com a API do SuperAgente.',
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function handleFeedback(emoji: '👍' | '👎') {
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          feedback: emoji,
+        }),
+      });
+      const data = await res.json();
+      setThreadResetIndex(messages.length);
+      setFeedbackStatus(data.replyMessage || 'Avaliação registrada!');
+    } catch {
+      setFeedbackStatus('Erro ao registrar avaliação.');
+    }
+  }
+
+  function formatAttendantBadge(attendant?: string) {
+    switch (attendant) {
+      case 'BR_MARKET_AGENT':
+        return { label: '🇧🇷 Especialista Brasil (B3 / CVM)', cls: 'badge badge-br' };
+      case 'US_MARKET_AGENT':
+        return {
+          label: '🇺🇸 Especialista EUA (NYSE / NASDAQ / SEC)',
+          cls: 'badge badge-us',
+        };
+      case 'CROSS_MARKET_ORCHESTRATOR':
+        return {
+          label: '🌐 Orquestrador Comparativo (BR vs. US)',
+          cls: 'badge badge-cross',
+        };
+      default:
+        return { label: '🤖 SuperAgente Orquestrador', cls: 'badge' };
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="top-header">
+        <div className="brand-title">
+          <h1>SuperAgente Financeiro — Mercados Brasil 🇧🇷 & EUA 🇺🇸</h1>
+          <p>
+            Ports & Adapters (Hexagonal) • Strategy Pattern • Dependency Injection •
+            RAG Multi-Agente
+          </p>
+        </div>
+
+        <div className="header-controls">
+          <span
+            className={`badge ${
+              isCurrentProviderKeyReady ? 'badge-live' : 'badge-warn'
+            }`}
+          >
+            {isCurrentProviderKeyReady
+              ? `⚡ IA Generativa Ativa: ${provider.toUpperCase()} (${model})`
+              : `⚠️ Sem API Key (${provider.toUpperCase()}) — Modo Base RAG Local`}
+          </span>
+          <button
+            type="button"
+            className={`btn ${
+              isCurrentProviderKeyReady ? 'btn-primary' : 'btn-warn'
+            }`}
+            onClick={() => setShowSettingsModal(true)}
+          >
+            🔑 Configurar Chave de IA (Gemini / OpenAI / Claude)
+          </button>
+        </div>
+      </header>
+
+      <div className="main-grid">
+        <aside className="sidebar">
+          <h2>Especialistas Ativos</h2>
+          <div className="agent-card">
+            <strong>🇧🇷 BrazilMarketAgent (16 Fontes B3)</strong>
+            <span>
+              Ações, FIIs, ETFs, BDRs, WIN/WDO, RLP, BTC, Circuit Breaker, Tesouro
+              Direto, FGC e IR/DARF.
+            </span>
+          </div>
+          <div className="agent-card">
+            <strong>🇺🇸 USMarketAgent (12 Fontes EUA)</strong>
+            <span>
+              Stocks, ETFs, REITs, Fractional Shares, PDT Rule (US$ 25k), Reg T,
+              T+1, Options, FOMC/Payroll, W-8BEN e UCITS.
+            </span>
+          </div>
+
+          <h2>Perguntas Rápidas (Clique para testar)</h2>
+          <div className="sample-list">
+            {QUICK_PROMPTS.map((item, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className="sample-btn"
+                onClick={() => sendMessage(item.prompt)}
+              >
+                <strong>{item.marketBadge}</strong> — {item.label}
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        <section className="chat-panel">
+          <div className="market-selector-bar">
+            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+              {(
+                [
+                  { id: 'AUTO', label: '🧭 Auto (Orquestrador)' },
+                  { id: 'BR', label: '🇧🇷 Só Mercado Brasil (B3)' },
+                  { id: 'US', label: '🇺🇸 Só Mercado EUA (NYSE/NASDAQ)' },
+                  { id: 'CROSS', label: '🌐 Comparativo BR vs. US' },
+                ] as const
+              ).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  className={`btn ${forcedMarket === mode.id ? 'btn-active' : ''}`}
+                  onClick={() => setForcedMarket(mode.id)}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                Avaliar:
+              </span>
+              <button
+                type="button"
+                className="btn"
+                title="Avaliação Positiva"
+                onClick={() => handleFeedback('👍')}
+              >
+                👍
+              </button>
+              <button
+                type="button"
+                className="btn"
+                title="Avaliação Negativa"
+                onClick={() => handleFeedback('👎')}
+              >
+                👎
+              </button>
+            </div>
+          </div>
+
+          {!isCurrentProviderKeyReady && (
+            <div className="api-warning-banner">
+              <span>
+                💡 <strong>Ative a Análise Generativa da IA:</strong> nenhuma{' '}
+                <code>GEMINI_API_KEY</code> foi detectada no servidor. Cole sua chave
+                gratuita do Google AI Studio (ou OpenAI/Claude/Groq) para que o
+                Agente Especialista raciocine e personalize cada resposta!
+              </span>
+              <button
+                type="button"
+                className="btn btn-warn"
+                onClick={() => setShowSettingsModal(true)}
+              >
+                Colar API Key Agora
+              </button>
+            </div>
+          )}
+
+          {feedbackStatus && (
+            <div
+              style={{
+                background: 'rgba(16, 185, 129, 0.15)',
+                borderBottom: '1px solid rgba(16, 185, 129, 0.4)',
+                padding: '0.45rem 1rem',
+                fontSize: '0.8rem',
+                color: '#34d399',
+                flexShrink: 0,
+              }}
+            >
+              ✅ {feedbackStatus}
+            </div>
+          )}
+
+          <div className="messages-area" ref={messagesAreaRef}>
+            {messages.map((m) => {
+              if (m.role === 'user') {
+                return (
+                  <div key={m.id} className="message-bubble message-user">
+                    {m.content}
+                  </div>
+                );
+              }
+
+              const badge = formatAttendantBadge(m.attendant);
+              return (
+                <div key={m.id} className="message-bubble message-assistant">
+                  <div className="message-meta">
+                    <span className={badge.cls}>{badge.label}</span>
+                    {m.route && <span>Rota: {m.route}</span>}
+                    {m.providerUsed && (
+                      <span
+                        className={`badge ${
+                          m.isLiveLLM ? 'badge-live' : 'badge-warn'
+                        }`}
+                      >
+                        {m.isLiveLLM
+                          ? `🧠 IA Analisando (${m.providerUsed} / ${m.modelUsed})`
+                          : `📚 Base RAG Local (Sem API Key)`}
+                      </span>
+                    )}
+                    {typeof m.durationMs === 'number' && (
+                      <span>⏱️ {m.durationMs}ms</span>
+                    )}
+                  </div>
+
+                  {m.orchestratorReasoning && (
+                    <div className="orchestrator-trace">
+                      <strong>🧭 Raciocínio do Orquestrador:</strong>{' '}
+                      {m.orchestratorReasoning}
+                    </div>
+                  )}
+
+                  <FormattedMarkdown content={m.content} />
+
+                  {m.citations && m.citations.length > 0 && (
+                    <div className="citations-box">
+                      <strong>
+                        📚 Fontes RAG Recuperadas e Analisadas ({m.citations.length}):
+                      </strong>
+                      {m.citations.map((c) => (
+                        <div key={c.id} className="citation-item">
+                          <div>
+                            <strong>
+                              [{c.market}] {c.topic}
+                            </strong>{' '}
+                            —{' '}
+                            <span style={{ color: '#34d399' }}>
+                              Relevância: {(c.score * 100).toFixed(0)}%
+                            </span>
+                          </div>
+                          <div style={{ color: 'var(--text-secondary)' }}>
+                            Fonte: <code>{c.sourceFile}</code> • ID:{' '}
+                            <code>{c.id}</code>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {m.disclaimer && (
+                    <div
+                      style={{
+                        marginTop: '0.7rem',
+                        fontSize: '0.73rem',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      ⚖️ {m.disclaimer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {isLoading && (
+              <div className="message-bubble message-assistant">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                  <strong>🧠 Processando no Pipeline Multi-Agente...</strong>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    1. Orquestrador classificando mercado (Brasil B3 vs. EUA NYSE/NASDAQ)...
+                  </span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    2. Buscando documentos relevantes na base RAG...
+                  </span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    3. Agente Especialista analisando e sintetizando resposta...
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          <form
+            className="input-bar"
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendMessage();
+            }}
+          >
+            <input
+              type="text"
+              className="chat-input"
+              placeholder="Pergunte sobre como operar na B3 (Brasil), NYSE/NASDAQ (EUA), ou envie 👍 / 👎..."
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+            />
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={isLoading || !inputText.trim()}
+            >
+              {isLoading ? 'Analisando...' : 'Enviar'}
+            </button>
+          </form>
+        </section>
+      </div>
+
+      {showSettingsModal && (
+        <div className="modal-backdrop">
+          <div className="modal-card">
+            <h3>🔑 Configurar Motor de IA (Gemini Gratuito / BYOK)</h3>
+            <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+              Para que o <strong>Orquestrador</strong> e os{' '}
+              <strong>Agentes Especialistas (Brasil e EUA)</strong> analisem sua
+              pergunta com IA generativa em cima do RAG, informe uma chave de API
+              abaixo (ex.: chave gratuita do Google AI Studio em{' '}
+              <code>aistudio.google.com/apikey</code>) ou configure{' '}
+              <code>GEMINI_API_KEY</code> no arquivo <code>.env.local</code>.
+            </p>
+
+            <div className="form-field">
+              <label>Provedor de IA (LLMProviderStrategy)</label>
+              <select
+                value={provider}
+                onChange={(e) => {
+                  const nextProv = e.target.value as LLMProviderId;
+                  setProvider(nextProv);
+                  setModel(PROVIDER_MODELS[nextProv][0]);
+                }}
+              >
+                <option value="gemini">Google Gemini (Recomendado / Gratuito)</option>
+                <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+                <option value="anthropic">Anthropic (Claude 3.5 / 3.7)</option>
+                <option value="groq">Groq Cloud (Llama 3.3 70B — Gratuito/Rápido)</option>
+                <option value="openrouter">OpenRouter (Multi-Model)</option>
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label>Modelo</label>
+              <select value={model} onChange={(e) => setModel(e.target.value)}>
+                {PROVIDER_MODELS[provider].map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label>API Key ({provider.toUpperCase()})</label>
+              <input
+                type="password"
+                placeholder={
+                  provider === 'gemini'
+                    ? 'Cole sua chave AIzaSy... do Google AI Studio'
+                    : 'Cole sua chave sk-... ou gsk_...'
+                }
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+              />
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                A chave fica salva apenas no seu navegador (localStorage) e é enviada
+                por requisição via HTTPS.
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '0.5rem',
+                marginTop: '0.5rem',
+              }}
+            >
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  saveByokSettings('gemini', 'gemini-3-flash-preview', '');
+                  setShowSettingsModal(false);
+                }}
+              >
+                Limpar Chave Local
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  saveByokSettings(provider, model, apiKey);
+                  setShowSettingsModal(false);
+                }}
+              >
+                Salvar e Ativar IA
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

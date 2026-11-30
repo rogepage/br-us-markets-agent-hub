@@ -1,0 +1,128 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { DomainError } from '../../../domain/errors/domain-errors';
+import { createRequestContext } from '../../../domain/value-objects/request-context';
+import { getAppContainer } from '../../../infrastructure/di/container';
+
+const ClientHistoryItemSchema = z.object({
+  id: z.string(),
+  role: z.enum(['user', 'assistant', 'system']),
+  content: z.string(),
+  createdAt: z.string().optional(),
+  route: z
+    .enum([
+      'BR_MARKET',
+      'US_MARKET',
+      'CROSS_MARKET',
+      'GREETING_OR_FEEDBACK',
+      'OUT_OF_SCOPE',
+    ])
+    .optional(),
+  attendant: z
+    .enum([
+      'BR_MARKET_AGENT',
+      'US_MARKET_AGENT',
+      'CROSS_MARKET_ORCHESTRATOR',
+      'SYSTEM_FEEDBACK_HANDLER',
+      'GUARDRAIL_OUT_OF_SCOPE',
+    ])
+    .optional(),
+});
+
+const ChatRequestSchema = z.object({
+  sessionId: z.string().min(1, 'sessionId é obrigatório'),
+  message: z.string().min(1, 'message é obrigatório').max(4000),
+  forcedMarket: z.enum(['AUTO', 'BR', 'US', 'CROSS']).optional().default('AUTO'),
+  clientHistory: z.array(ClientHistoryItemSchema).max(12).optional(),
+  providerConfig: z
+    .object({
+      provider: z
+        .enum(['gemini', 'openai', 'anthropic', 'groq', 'openrouter'])
+        .optional()
+        .default('gemini'),
+      model: z.string().optional(),
+      apiKey: z.string().optional(),
+      temperature: z.number().min(0).max(1).optional(),
+    })
+    .optional(),
+});
+
+export async function POST(req: NextRequest): Promise<NextResponse> {
+  const incomingRequestId = req.headers.get('x-request-id') ?? undefined;
+
+  try {
+    const rawBody = await req.json();
+    const parsed = ChatRequestSchema.safeParse(rawBody);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          requestId: incomingRequestId ?? `req_err_${Date.now()}`,
+          error: {
+            code: 'INVALID_REQUEST_PAYLOAD',
+            message: parsed.error.issues.map((i) => i.message).join('; '),
+          },
+        },
+        { status: 400 }
+      );
+    }
+
+    const { sessionId, message, forcedMarket, clientHistory, providerConfig } =
+      parsed.data;
+    const context = createRequestContext({
+      requestId: incomingRequestId,
+      sessionId,
+      providerConfig,
+    });
+
+    const normalizedClientHistory = clientHistory?.map((item) => ({
+      id: item.id,
+      role: item.role,
+      content: item.content,
+      createdAt: item.createdAt ? new Date(item.createdAt) : context.timestamp,
+      route: item.route,
+      attendant: item.attendant,
+    }));
+
+    const container = getAppContainer();
+    const reply = await container.chatUseCase.execute({
+      context,
+      messageText: message,
+      forcedMarket,
+      clientHistory: normalizedClientHistory,
+    });
+
+    return NextResponse.json(reply, {
+      status: 200,
+      headers: {
+        'X-Request-ID': reply.requestId,
+      },
+    });
+  } catch (error: unknown) {
+    if (error instanceof DomainError) {
+      return NextResponse.json(
+        {
+          requestId: incomingRequestId ?? `req_err_${Date.now()}`,
+          error: {
+            code: error.code,
+            message: error.message,
+          },
+        },
+        { status: error.statusCode }
+      );
+    }
+
+    const fallbackMsg =
+      error instanceof Error ? error.message : 'Erro interno inesperado';
+    return NextResponse.json(
+      {
+        requestId: incomingRequestId ?? `req_err_${Date.now()}`,
+        error: {
+          code: 'INTERNAL_SERVER_ERROR',
+          message: fallbackMsg,
+        },
+      },
+      { status: 500 }
+    );
+  }
+}

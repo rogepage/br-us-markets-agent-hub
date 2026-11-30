@@ -1,0 +1,28 @@
+[
+  {
+    "id": "us_options_futures_treasuries",
+    "market": "US",
+    "topic": "Operação de Options (Opções), Futures (CME) e Treasuries nos EUA",
+    "pergunta": "Como funcionam e como operar Options (Opções), Contratos Futuros (CME) e Treasuries no mercado americano?",
+    "variações": [
+      "Como operar opções de ações e ETFs nos Estados Unidos?",
+      "Como funcionam os futuros E-mini e Micro E-mini S&P 500 na CME?",
+      "Como investir em títulos públicos americanos (Treasuries: T-Bills, T-Notes, T-Bonds)?"
+    ],
+    "resposta": "O mercado de derivativos e títulos públicos dos EUA é o mais líquido do planeta:\n\n1. **Options (Opções de Stocks, ETFs e Índices — CBOE)**:\n   - Cada contrato padrão de opção nos EUA representa **100 ações (*100 Shares*)** do ativo subjacente.\n   - Opções de **Stocks e ETFs** (`AAPL`, `SPY`, `QQQ`) são de **Estilo Americano** (podem ser exercidas a qualquer momento até o vencimento, tanto Calls quanto Puts) e possuem liquidação física.\n   - Opções de **Índices** (`SPX`, `NDX`, `VIX`) são de **Estilo Europeu** com **liquidação financeira em dinheiro (*Cash-Settled*)**.\n   - Existem vencimentos diários (**0DTE** para `SPY`, `QQQ`, `SPX`), semanais (*Weeklies*), mensais e de longo prazo (**LEAPS** com até 2 a 3 anos).\n2. **Futures (Mercado Futuro — CME Group)**:\n   - Negociam quase 24 horas por dia (domingo a sexta, das `18:00 ET` às `17:00 ET`).\n   - Destaques para pessoa física: **Micro E-mini S&P 500 (`MES` — US$ 5 por ponto)** e **Micro E-mini Nasdaq-100 (`MNQ` — US$ 2 por ponto)**, além dos contratos cheios E-mini (`ES` e `NQ`). *Nota*: Contratos futuros na CME **não estão sujeitos à regra PDT de US$ 25.000**.\n3. **US Treasuries (Títulos do Tesouro Americano)**:\n   - **T-Bills**: Curto prazo (4 a 52 semanas), zero-cupom (comprados com desconto).\n   - **T-Notes**: Médio prazo (2, 3, 5, 7 e 10 anos), pagam cupom semestral.\n   - **T-Bonds**: Longo prazo (20 e 30 anos), pagam cupom semestral. Podem ser operados diretamente ou via ETFs líquidos como `SGOV`, `BIL`, `SHY`, `IEF` e `TLT`.",
+    "tags": ["options", "opcoes eua", "0dte", "leaps", "cboe", "cme", "futures", "mes", "mnq", "treasuries", "t-bills", "tlt", "sgov"]
+  },
+  {
+    "id": "us_tributacao_w8ben_dividendos_estate_tax",
+    "market": "US",
+    "topic": "Tributação nos EUA para Investidores Estrangeiros / Brasileiros (W-8BEN, Dividendos e Estate Tax)",
+    "pergunta": "Como funciona a tributação para brasileiros que operam diretamente no mercado financeiro americano (Formulário W-8BEN, Dividendos e Ganho de Capital)?",
+    "variações": [
+      "O que é o formulário W-8BEN e qual o imposto sobre dividendos nos Estados Unidos?",
+      "Como funciona o imposto de renda sobre ações e dividendos nos EUA para não-residentes?",
+      "O que é o Estate Tax (imposto de herança americano) acima de 60 mil dólares?"
+    ],
+    "resposta": "Para um investidor residente no Brasil (classificado nos EUA como **Non-Resident Alien — NRA**) que abre conta em corretora americana:\n\n1. **Formulário `W-8BEN`**:\n   - É preenchido eletronicamente na abertura da conta na corretora americana (validade de 3 anos). Ele certifica ao **IRS (Receita Federal dos EUA)** que você **não é residente fiscal americano**.\n2. **Imposto sobre Dividendos nos EUA (30% na Fonte)**:\n   - Com o `W-8BEN` ativo, os dividendos pagos por empresas e ETFs americanos sofrem **retenção automática de 30% na fonte nos EUA**.\n   - Como existe acordo/reciprocidade reconhecida pela Receita Federal do Brasil, esses 30% retidos nos EUA podem ser compensados na declaração brasileira para que você não pague imposto novamente no Brasil sobre aquele dividendo.\n3. **Ganho de Capital na Venda de Ativos**:\n   - Com o `W-8BEN`, **os EUA isentam de imposto o ganho de capital** de investidores não-residentes.\n   - Já no **Brasil**, desde a **Lei 14.754/2023 (Lei das Offshores e Investimentos no Exterior)**, os lucros e rendimentos de aplicações financeiras no exterior por pessoa física residente no Brasil são apurados **anualmente na Declaração de Ajuste Anual (DAA)** à alíquota fixa de **15%**, permitindo compensar prejuízos realizados no exterior dentro do mesmo ano-calendário.\n4. **Estate Tax (Imposto de Sucessão/Herança nos EUA)**:\n   - Para não-residentes nos EUA, ativos sediados nos EUA (*US-Situs Assets*, como Stocks e ETFs domiciliados nos EUA) acima da faixa de isenção de **US$ 60.000,00** estão sujeitos ao *Estate Tax* americano (alíquotas progressivas de 18% a 40%) em caso de falecimento do titular. Uma alternativa comum é utilizar **ETFs Irlandeses (UCITS)** ou estruturas offshore.",
+    "tags": ["w-8ben", "w8ben", "irs", "dividendos eua", "30%", "lei 14754", "ganho de capital exterior", "estate tax", "heranca eua", "non-resident alien"]
+  }
+]

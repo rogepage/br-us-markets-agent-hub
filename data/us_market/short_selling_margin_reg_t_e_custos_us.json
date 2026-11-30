@@ -1,0 +1,28 @@
+[
+  {
+    "id": "us_short_selling_reg_t_margin_borrow",
+    "market": "US",
+    "topic": "Short Selling (Venda a Descoberto), Reg T Margin e Borrow Fee nos EUA",
+    "pergunta": "Como funcionam o Short Selling (venda a descoberto), a margem Reg T e a taxa de aluguel (Borrow Fee) no mercado americano?",
+    "variações": [
+      "Como operar vendido (Short) em Stocks e ETFs nas bolsas americanas?",
+      "O que é Reg T Margin (50% inicial e 25% manutenção) e Portfolio Margin nos EUA?",
+      "O que significa Easy-to-Borrow (ETB) e Hard-to-Borrow (HTB)?"
+    ],
+    "resposta": "Operar vendido (**Short Selling**) ou alavancado nos Estados Unidos é regulado pelo **Federal Reserve (Regulation T — Reg T)** e pela **FINRA**:\n\n1. **Reg T Margin (Alavancagem e Margem Padrão)**:\n   - **Initial Margin (Margem Inicial — Reg T)**: Para comprar ações em margem ou abrir uma posição *Short*, o requisito padrão do Fed é de **50%** do valor da posição (alavancagem máxima de `2:1` para posições *overnight*, e até `4:1` de *Intraday Buying Power* para contas PDT acima de US$ 25.000).\n   - **Maintenance Margin (Margem de Manutenção — FINRA)**: Você deve manter ao menos **25%** de patrimônio líquido (*Equity*) em relação ao valor da posição (corretoras podem exigir 30% ou mais em ativos voláteis). Se cair abaixo, ocorre uma **Margin Call**.\n   - **Portfolio Margin**: Para contas maiores (geralmente acima de US$ 100.000 a US$ 150.000), calcula a margem pelo risco líquido da carteira inteira (modelo TIMS), permitindo maior eficiência de capital com Options e Stocks.\n2. **Como funciona o Short Selling nos EUA (*Locate & Borrow*)**:\n   - Para vender uma Stock a descoberto, a corretora precisa localizar ações disponíveis para empréstimo (**Locate** — exigência da *Regulation SHO* da SEC contra *Naked Shorting*).\n   - **ETB (*Easy-to-Borrow*)**: Ações altamente líquidas (`AAPL`, `MSFT`, `SPY`) têm disponibilidade imediata e taxa de aluguel (*Borrow Rate*) próxima de zero ou muito baixa.\n   - **HTB (*Hard-to-Borrow*)**: Ações com alta procura por venda a descoberto (*High Short Interest*) cobram uma taxa anualizada de **Borrow Fee** calculada diariamente sobre o valor da posição e estão sujeitas ao risco de *Short Squeeze* ou *Buy-In* (recompra forçada caso o doador peça as ações de volta).",
+    "tags": ["short selling", "reg t", "regulation t", "margin", "portfolio margin", "borrow fee", "etb", "htb", "easy to borrow", "hard to borrow", "regulation sho", "finra"]
+  },
+  {
+    "id": "us_custos_corretagem_pfof_sec_finra_fees",
+    "market": "US",
+    "topic": "Custos Operacionais nos EUA (Zero-Commission, PFOF, SEC Fee e FINRA TAF)",
+    "pergunta": "Quais são os custos e taxas para operar ações e opções nas corretoras dos Estados Unidos (Zero-Commission, PFOF, SEC e FINRA TAF)?",
+    "variações": [
+      "Existem emolumentos ou taxas de bolsa para operar nos Estados Unidos?",
+      "O que é PFOF (Payment for Order Flow) nas corretoras americanas?",
+      "Quais são as taxas regulatórias da SEC e FINRA TAF na venda de ações?"
+    ],
+    "resposta": "O mercado americano popularizou o modelo **Zero-Commission** para Stocks e ETFs, mas existem detalhes microestruturais e pequenas taxas regulatórias:\n\n1. **Corretagem (*Commissions*)**:\n   - **Stocks e ETFs**: A grande maioria das corretoras americanas (Charles Schwab, Interactive Brokers Lite, Fidelity, Webull, Avenue, Nomad, Inter) cobra **US$ 0,00 de comissão** em ordens de Stocks e ETFs.\n   - **Options (Opções)**: Costumam ter uma taxa por contrato entre **US$ 0,00 e US$ 0,65 por contrato**.\n2. **Taxas Regulatórias Oficiais (Apenas na Venda)**:\n   - **SEC Section 31 Fee**: Cobrada **apenas na venda** de ações e opções, equivalente a uma fração mínima por milhão de dólares vendidos (ajustada periodicamente pela SEC, geralmente alguns centavos por cada US$ 10.000 vendidos).\n   - **FINRA TAF (*Trading Activity Fee*)**: Cobrada na venda (fração de centavo por ação vendida, limitada a um teto máximo de poucos dólares por ordem).\n3. **PFOF (*Payment for Order Flow*) vs. Direct Market Access (DMA)**:\n   - Corretoras de varejo *Zero-Commission* frequentemente roteiam ordens para grandes *Market Makers / Wholesalers* (como Citadel Securities e Virtu), que pagam à corretora pelo fluxo (**PFOF**) e são obrigados pela regra **Reg NMS (NBBO — National Best Bid and Offer)** a executar sua ordem no melhor preço nacional vigente ou com melhoria de preço (*Price Improvement*).\n   - Já contas profissionais (como **Interactive Brokers IBKR Pro**) permitem roteamento direto (**SmartRouting / DMA**) diretamente para o livro da NYSE, NASDAQ, ARCA ou IEX.",
+    "tags": ["zero commission", "pfof", "payment for order flow", "sec fee", "finra taf", "nbbo", "reg nms", "custos eua", "corretora americana"]
+  }
+]

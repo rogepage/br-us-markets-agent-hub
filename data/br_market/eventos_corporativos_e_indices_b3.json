@@ -1,0 +1,27 @@
+[
+  {
+    "id": "br_b3_eventos_corporativos_data_com_data_ex",
+    "market": "BR",
+    "topic": "Eventos Corporativos na B3 (Dividendos, JCP, Data Com, Data Ex, Split, Inplit e Subscrição)",
+    "pergunta": "Como funcionam a Data Com, Data Ex, Dividendos, JCP, Desdobramento (Split), Grupamento (Inplit) e Subscrição na B3?",
+    "variações": [
+      "O que é Data Com e Data Ex para receber dividendos na B3?",
+      "Por que o preço da ação cai na Data Ex quando paga dividendo na B3?",
+      "Como funcionam Split, Inplit, Bonificação e Direito de Subscrição na bolsa brasileira?"
+    ],
+    "resposta": "Ao operar ações e FIIs na **B3**, os seguintes **Eventos Corporativos** ajustam automaticamente os preços e direitos do investidor:\n\n1. **Data Com (*Data com Direito*) vs. Data Ex (*Ex-Provento*)**:\n   - **Data Com**: É o último dia de pregão em que você precisa dormir posicionado com a ação ou FII para ter direito ao Dividendo ou JCP anunciado.\n   - **Data Ex**: É o dia útil seguinte à Data Com. Quem compra na Data Ex **não** recebe aquele provento específico, e quem já dormiu com a ação na Data Com pode vendê-la na Data Ex que ainda assim receberá o pagamento na data estipulada.\n   - **Ajuste no Preço de Abertura na Data Ex**: Na abertura da Data Ex, a B3 desconta automaticamente o valor líquido do dividendo da cotação de fechamento da ação (ex.: ação fechou a R$ 30,00 na Data Com e vai pagar R$ 2,00 de dividendo; na Data Ex seu preço de referência ajustado passa a ser R$ 28,00).\n2. **Desdobramento (*Split*) e Grupamento (*Inplit*)**:\n   - **Split (ex.: 1 para 4)**: Uma ação de R$ 80,00 é dividida em 4 ações de R$ 20,00 para aumentar a liquidez e acessibilidade; o valor financeiro total da sua posição não muda.\n   - **Inplit (ex.: 10 para 1)**: 10 ações de R$ 1,00 são agrupadas em 1 ação de R$ 10,00 (comum quando uma ação fica abaixo de R$ 1,00 — *penny stock* — já que a regra da B3 proíbe cotações permanentemente abaixo de R$ 1,00).\n3. **Direito de Subscrição (finais `1`, `2` ou `12`)**:\n   - Quando uma empresa ou FII emite novas ações/cotas, os atuais detentores recebem preferência (**Direito de Subscrição**) para comprar naquele preço de emissão ou vender o direito no pregão antes do prazo de exercício.",
+    "tags": ["b3", "data com", "data ex", "dividendos", "jcp", "split", "desdobramento", "inplit", "grupamento", "subscricao", "bonificacao"]
+  },
+  {
+    "id": "br_b3_indices_ibovespa_ifix_idiv_smll",
+    "market": "BR",
+    "topic": "Principais Índices da B3 (Ibovespa, IFIX, IDIV, SMLL, IBrX-100)",
+    "pergunta": "Quais são os principais índices da bolsa brasileira B3 (Ibovespa, IFIX, IDIV, SMLL e IBrX)?",
+    "variações": [
+      "Como funciona o Índice Ibovespa e como investir nele via ETF?",
+      "O que são os índices IFIX, IDIV e SMLL da B3?"
+    ],
+    "resposta": "Os índices da **B3** são carteiras teóricas rebalanceadas quadrimestralmente (janeiro, maio e setembro) que servem de *benchmark* e podem ser operados via **ETFs** ou **Contratos Futuros**:\n\n1. **Ibovespa (`IBOV`)**: Principal indicador de desempenho das ações mais negociadas e representativas da B3 (ponderado pelo valor de mercado do *free float* com limites de liquidez). Pode ser operado via ETFs (`BOVA11`, `BOVV11`) ou contratos futuros (`IND` e Mini-Índice `WIN`).\n2. **IBrX-100 e IBrX-50**: Carteiras das 100 ou 50 ações mais negociadas na B3 (ETF de referência: `BRAX11`).\n3. **IFIX**: Índice de Fundos de Investimentos Imobiliários listados na B3, medindo tanto a variação das cotas quanto os rendimentos distribuídos (**Total Return**).\n4. **IDIV (Índice Dividendos)**: Reúne as empresas com maiores *Dividend Yields* (pagadoras de dividendos e JCP) da B3 (ETF: `DIVO11`).\n5. **SMLL (Índice Small Caps)**: Mede o desempenho das empresas de menor capitalização de mercado listadas na B3 (ETFs: `SMAL11`, `SMAC11`).",
+    "tags": ["b3", "ibovespa", "ibov", "ifix", "idiv", "smll", "small caps", "ibrx", "bova11", "smal11", "divo11"]
+  }
+]

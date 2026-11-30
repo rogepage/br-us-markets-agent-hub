@@ -1,0 +1,41 @@
+[
+  {
+    "id": "br_b3_estrutura_e_reguladores",
+    "market": "BR",
+    "topic": "Estrutura do Mercado Financeiro Brasileiro",
+    "pergunta": "Como funciona o mercado financeiro brasileiro e o que é a B3?",
+    "variações": [
+      "Como é estruturado o mercado financeiro no Brasil?",
+      "Qual o papel da B3, CVM e Banco Central?",
+      "Como funciona a bolsa de valores do Brasil?"
+    ],
+    "resposta": "O Mercado Financeiro Brasileiro é estruturado e supervisionado por três pilares principais e operado centralizadamente pela **B3 (Brasil, Bolsa, Balcão)**:\n\n1. **CMN (Conselho Monetário Nacional)**: Órgão normativo máximo que define diretrizes da política monetária e cambial.\n2. **BCB (Banco Central do Brasil)**: Executor das políticas do CMN, define a taxa básica de juros (**Selic** via COPOM) e supervisiona instituições bancárias e o sistema **Selic** (títulos públicos).\n3. **CVM (Comissão de Valores Mobiliários)**: Autarquia equivalente à SEC americana; fiscaliza e regula o mercado de capitais (ações, FIIs, ETFs, debêntures, fundos e corretoras).\n4. **B3 (Brasil, Bolsa, Balcão)**: É a única bolsa de valores e derivativos em operação no Brasil (fusão da BM&FBovespa com a Cetip). Ela concentra a negociação, compensação (*clearing*) e custódia centralizada de ações, FIIs, BDRs, ETFs, contratos futuros (Mini-Índice/Mini-Dólar) e títulos privados de renda fixa.",
+    "tags": ["b3", "cvm", "banco central", "cmn", "selic", "mercado brasileiro", "bolsa do brasil"]
+  },
+  {
+    "id": "br_b3_horarios_pregao_e_liquidacao",
+    "market": "BR",
+    "topic": "Horários de Negociação e Liquidação na B3",
+    "pergunta": "Quais são os horários de negociação do pregão da B3 e o prazo de liquidação?",
+    "variações": [
+      "Que horas abre e fecha a bolsa brasileira B3?",
+      "Como funciona o After-Market na B3?",
+      "Qual o prazo de liquidação de ações na B3 (D+2)?"
+    ],
+    "resposta": "Os horários padrão de negociação do mercado à vista de ações na **B3** (horário de Brasília) são:\n\n- **Pré-Abertura (Leilão de Abertura)**: `09h45 às 10h00` (registro de ofertas para formação do preço teórico de abertura).\n- **Pregão Regular (Negociação Contínua)**: `10h00 às 16h55` (ou até `17h55` durante o horário de inverno nos EUA para manter alinhamento com Nova York).\n- **Call de Fechamento (Leilão de Fechamento)**: `16h55 às 17h00` (ou `17h55 às 18h00`).\n- **After-Market**: `17h30 às 18h00` (quando aplicável), com limite de oscilação máxima de **2%** em relação ao preço de fechamento e restrito a ações que compõem índices teóricos.\n- **Mercado Futuro (BM&F — WIN e WDO)**: Abre mais cedo, às `09h00`, e vai até `18h25` (Mini-Índice) / `18h00` (Mini-Dólar).\n\n**Liquidação Financeira e Física**: No mercado à vista da B3 (ações, FIIs, ETFs e BDRs), a liquidação ocorre em **`D+2`** (dois dias úteis após a operação). No Day Trade de futuros, o ajuste diário ocorre em **`D+1`**.",
+    "tags": ["b3", "horario", "pregao", "after market", "leilao", "liquidacao", "d+2", "call de fechamento"]
+  },
+  {
+    "id": "br_b3_custodia_e_garantias_fgc",
+    "market": "BR",
+    "topic": "Custódia na B3 e Proteção do FGC",
+    "pergunta": "Como funciona a custódia de ativos na B3 e a proteção do FGC no Brasil?",
+    "variações": [
+      "O que acontece se minha corretora no Brasil quebrar?",
+      "Quais investimentos têm garantia do FGC?",
+      "Onde ficam guardadas minhas ações na B3?"
+    ],
+    "resposta": "No Brasil, a segurança operacional do investidor é dividida entre a **Depositária Central da B3** e o **FGC (Fundo Garantidor de Créditos)**:\n\n1. **Custódia Nominal pelo CPF na B3**: Todas as ações, FIIs, ETFs, BDRs e títulos do Tesouro Direto ficam registrados na **Central Depositária da B3** diretamente no **CPF do investidor** (visíveis na Área do Investidor da B3). Se a corretora quebrar, basta solicitar a **STVM (Solicitação de Transferência de Valores Mobiliários)** para outra corretora sem perda dos ativos.\n2. **FGC (Fundo Garantidor de Créditos)**: Cobre até **R$ 250.000,00 por CPF e por conglomerado financeiro** (com teto global de R$ 1 milhão renovável a cada 4 anos) para títulos bancários elegíveis: **CDB, LCI, LCA, LC, LHs e Poupança** (além de saldo em conta corrente bancária). *Nota*: Ações, FIIs, Debêntures, CRI, CRA e Fundos de Investimento **não** possuem cobertura do FGC.",
+    "tags": ["custodia", "b3", "cpf", "fgc", "stvm", "corretora", "cdb", "lci", "lca"]
+  }
+]

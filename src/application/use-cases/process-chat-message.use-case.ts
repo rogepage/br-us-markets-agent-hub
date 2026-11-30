@@ -1,0 +1,314 @@
+import type { ChatMessage, ChatReply } from '../../domain/entities/conversation-thread';
+import { InvalidInputError } from '../../domain/errors/domain-errors';
+import type {
+  ChatOrchestrationInput,
+  ChatOrchestrationUseCasePort,
+} from '../../domain/ports/inbound/chat-orchestration-use-case.port';
+import type { FeedbackUseCasePort } from '../../domain/ports/inbound/feedback-use-case.port';
+import type { ClockPort } from '../../domain/ports/outbound/clock.port';
+import type { ConversationMemoryPort } from '../../domain/ports/outbound/conversation-memory.port';
+import type { TelemetryPort } from '../../domain/ports/outbound/telemetry.port';
+import {
+  EDUCATIONAL_DISCLAIMER,
+  type IntentRoute,
+} from '../../domain/value-objects/market-scope';
+import { DEFAULT_PROVIDER_MODELS } from '../../domain/value-objects/request-context';
+import {
+  isFeedbackEmoji,
+  isGratitudeMessage,
+  isThreadExpired,
+} from '../../domain/value-objects/text-normalizer';
+import {
+  GRATITUDE_FEEDBACK_REQUEST_MESSAGE,
+  OUT_OF_SCOPE_GUARDRAIL_MESSAGE,
+  WELCOME_GREETING_MESSAGE,
+} from '../../prompts';
+import type { MarketOrchestratorService } from '../orchestrator/market-orchestrator.service';
+import type { MarketSpecialistStrategy } from '../strategies/market-specialist.strategy';
+
+export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
+  private readonly strategyByRoute: ReadonlyMap<IntentRoute, MarketSpecialistStrategy>;
+
+  constructor(
+    private readonly orchestrator: MarketOrchestratorService,
+    strategies: readonly MarketSpecialistStrategy[],
+    private readonly memoryPort: ConversationMemoryPort,
+    private readonly feedbackUseCase: FeedbackUseCasePort,
+    private readonly telemetryPort: TelemetryPort,
+    private readonly clockPort: ClockPort,
+    private readonly sessionTtlMinutes = 15
+  ) {
+    const map = new Map<IntentRoute, MarketSpecialistStrategy>();
+    for (const strategy of strategies) {
+      map.set(strategy.route, strategy);
+    }
+    this.strategyByRoute = map;
+  }
+
+  public async execute(input: ChatOrchestrationInput): Promise<ChatReply> {
+    const startedAt = this.clockPort.now().getTime();
+    const trimmedMessage = input.messageText?.trim() ?? '';
+
+    if (!trimmedMessage) {
+      throw new InvalidInputError('A mensagem não pode estar vazia.');
+    }
+    if (!input.context.sessionId) {
+      throw new InvalidInputError('O identificador de sessão (sessionId) é obrigatório.');
+    }
+
+    const now = this.clockPort.now();
+
+    // 1. Caso a mensagem seja diretamente um emoji de avaliação (👍 ou 👎, com ou sem tom de pele)
+    if (isFeedbackEmoji(trimmedMessage)) {
+      const feedbackResult = await this.feedbackUseCase.execute({
+        context: input.context,
+        feedbackTextOrEmoji: trimmedMessage,
+      });
+
+      const durationMs = Math.max(1, this.clockPort.now().getTime() - startedAt);
+      const modelUsed =
+        input.context.providerConfig.model ??
+        DEFAULT_PROVIDER_MODELS[input.context.providerConfig.provider];
+
+      await this.telemetryPort.logInteraction({
+        requestId: input.context.requestId,
+        sessionId: input.context.sessionId,
+        route: 'GREETING_OR_FEEDBACK',
+        attendant: 'SYSTEM_FEEDBACK_HANDLER',
+        provider: input.context.providerConfig.provider,
+        model: modelUsed,
+        citationIds: [],
+        durationMs,
+        timestamp: now,
+      });
+
+      return {
+        requestId: input.context.requestId,
+        sessionId: input.context.sessionId,
+        threadId: feedbackResult.threadId ?? `thr_${input.context.sessionId}`,
+        message: feedbackResult.replyMessage,
+        route: 'GREETING_OR_FEEDBACK',
+        attendant: 'SYSTEM_FEEDBACK_HANDLER',
+        citations: [],
+        providerUsed: input.context.providerConfig.provider,
+        modelUsed,
+        durationMs,
+        disclaimer: EDUCATIONAL_DISCLAIMER,
+      };
+    }
+
+    // 2. Carrega thread ativa (ou cria/hidrata se não existir ou estiver expirada pelo TTL)
+    let activeThread = await this.memoryPort.getActiveThread(
+      input.context.sessionId,
+      now,
+      this.sessionTtlMinutes
+    );
+
+    if (
+      !activeThread &&
+      input.clientHistory &&
+      input.clientHistory.length > 0
+    ) {
+      const lastClientMsg = input.clientHistory[input.clientHistory.length - 1];
+      const lastClientDate =
+        lastClientMsg.createdAt instanceof Date
+          ? lastClientMsg.createdAt
+          : new Date(lastClientMsg.createdAt);
+
+      if (
+        !Number.isNaN(lastClientDate.getTime()) &&
+        !isThreadExpired(lastClientDate, now, this.sessionTtlMinutes)
+      ) {
+        activeThread = await this.memoryPort.appendMessages(
+          input.context.sessionId,
+          null,
+          input.clientHistory,
+          now
+        );
+      }
+    }
+
+    const history: readonly ChatMessage[] = activeThread ? activeThread.messages : [];
+
+    // 3. Orquestrador classifica a intenção
+    const classification = await this.orchestrator.classify({
+      messageText: trimmedMessage,
+      history,
+      providerConfig: input.context.providerConfig,
+      forcedMarket: input.forcedMarket,
+    });
+
+    const defaultModel =
+      input.context.providerConfig.model ??
+      DEFAULT_PROVIDER_MODELS[input.context.providerConfig.provider];
+
+    // 4. Tratamento de saudações e agradecimentos (evoluindo o comportamento do cross-service)
+    if (classification.route === 'GREETING_OR_FEEDBACK') {
+      const replyText = isGratitudeMessage(trimmedMessage)
+        ? GRATITUDE_FEEDBACK_REQUEST_MESSAGE
+        : WELCOME_GREETING_MESSAGE;
+
+      const updatedThread = await this.memoryPort.appendMessages(
+        input.context.sessionId,
+        activeThread?.threadId ?? null,
+        [
+          {
+            id: `msg_u_${Date.now()}`,
+            role: 'user',
+            content: trimmedMessage,
+            createdAt: now,
+          },
+          {
+            id: `msg_a_${Date.now()}`,
+            role: 'assistant',
+            content: replyText,
+            createdAt: now,
+            route: 'GREETING_OR_FEEDBACK',
+            attendant: 'SYSTEM_FEEDBACK_HANDLER',
+            citations: [],
+          },
+        ],
+        now
+      );
+
+      const durationMs = Math.max(1, this.clockPort.now().getTime() - startedAt);
+      return {
+        requestId: input.context.requestId,
+        sessionId: input.context.sessionId,
+        threadId: updatedThread.threadId,
+        message: replyText,
+        route: 'GREETING_OR_FEEDBACK',
+        attendant: 'SYSTEM_FEEDBACK_HANDLER',
+        citations: [],
+        providerUsed: input.context.providerConfig.provider,
+        modelUsed: defaultModel,
+        durationMs,
+        disclaimer: EDUCATIONAL_DISCLAIMER,
+        orchestratorReasoning: classification.reasoning,
+        isLiveLLM: false,
+      };
+    }
+
+    // 5. Tratamento de perguntas fora de escopo (Guardrail)
+    if (classification.route === 'OUT_OF_SCOPE') {
+      const outOfScopeMsg = OUT_OF_SCOPE_GUARDRAIL_MESSAGE;
+
+      const updatedThread = await this.memoryPort.appendMessages(
+        input.context.sessionId,
+        activeThread?.threadId ?? null,
+        [
+          {
+            id: `msg_u_${Date.now()}`,
+            role: 'user',
+            content: trimmedMessage,
+            createdAt: now,
+          },
+          {
+            id: `msg_a_${Date.now()}`,
+            role: 'assistant',
+            content: outOfScopeMsg,
+            createdAt: now,
+            route: 'OUT_OF_SCOPE',
+            attendant: 'GUARDRAIL_OUT_OF_SCOPE',
+            citations: [],
+          },
+        ],
+        now
+      );
+
+      const durationMs = Math.max(1, this.clockPort.now().getTime() - startedAt);
+      await this.telemetryPort.logInteraction({
+        requestId: input.context.requestId,
+        sessionId: input.context.sessionId,
+        route: 'OUT_OF_SCOPE',
+        attendant: 'GUARDRAIL_OUT_OF_SCOPE',
+        provider: input.context.providerConfig.provider,
+        model: defaultModel,
+        citationIds: [],
+        durationMs,
+        timestamp: now,
+      });
+
+      return {
+        requestId: input.context.requestId,
+        sessionId: input.context.sessionId,
+        threadId: updatedThread.threadId,
+        message: outOfScopeMsg,
+        route: 'OUT_OF_SCOPE',
+        attendant: 'GUARDRAIL_OUT_OF_SCOPE',
+        citations: [],
+        providerUsed: input.context.providerConfig.provider,
+        modelUsed: defaultModel,
+        durationMs,
+        disclaimer: EDUCATIONAL_DISCLAIMER,
+        orchestratorReasoning: classification.reasoning,
+        isLiveLLM: false,
+      };
+    }
+
+    // 6. Seleção da Strategy especialista do mercado (BR_MARKET, US_MARKET ou CROSS_MARKET)
+    const strategy = this.strategyByRoute.get(classification.route);
+    if (!strategy) {
+      throw new Error(`Nenhuma estratégia registrada para a rota: ${classification.route}`);
+    }
+
+    const executionOutput = await strategy.execute({
+      context: input.context,
+      question: trimmedMessage,
+      history,
+    });
+
+    const updatedThread = await this.memoryPort.appendMessages(
+      input.context.sessionId,
+      activeThread?.threadId ?? null,
+      [
+        {
+          id: `msg_u_${Date.now()}`,
+          role: 'user',
+          content: trimmedMessage,
+          createdAt: now,
+        },
+        {
+          id: `msg_a_${Date.now()}`,
+          role: 'assistant',
+          content: executionOutput.answer,
+          createdAt: now,
+          route: classification.route,
+          attendant: executionOutput.attendant,
+          citations: executionOutput.citations,
+        },
+      ],
+      now
+    );
+
+    const durationMs = Math.max(1, this.clockPort.now().getTime() - startedAt);
+
+    await this.telemetryPort.logInteraction({
+      requestId: input.context.requestId,
+      sessionId: input.context.sessionId,
+      route: classification.route,
+      attendant: executionOutput.attendant,
+      provider: executionOutput.providerUsed,
+      model: executionOutput.modelUsed,
+      citationIds: executionOutput.citations.map((c) => c.id),
+      durationMs,
+      timestamp: now,
+    });
+
+    return {
+      requestId: input.context.requestId,
+      sessionId: input.context.sessionId,
+      threadId: updatedThread.threadId,
+      message: executionOutput.answer,
+      route: classification.route,
+      attendant: executionOutput.attendant,
+      citations: executionOutput.citations,
+      providerUsed: executionOutput.providerUsed,
+      modelUsed: executionOutput.modelUsed,
+      durationMs,
+      disclaimer: EDUCATIONAL_DISCLAIMER,
+      orchestratorReasoning: classification.reasoning,
+      isLiveLLM: executionOutput.isLiveLLM ?? false,
+    };
+  }
+}

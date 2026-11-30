@@ -1,0 +1,71 @@
+import type { KnowledgeRetrieverPort } from '../../domain/ports/outbound/knowledge-retriever.port';
+import type { LLMProviderStrategyFactoryPort } from '../../domain/ports/outbound/llm-provider.port';
+import type {
+  AttendantId,
+  IntentRoute,
+  MarketScope,
+} from '../../domain/value-objects/market-scope';
+import {
+  buildUSMarketUserPrompt,
+  US_SPECIALIST_SYSTEM_PROMPT,
+} from '../../prompts';
+import {
+  buildContextualRagQuery,
+  formatKnowledgeContextForPrompt,
+  type MarketSpecialistExecutionInput,
+  type MarketSpecialistExecutionOutput,
+  type MarketSpecialistStrategy,
+  toCitations,
+} from './market-specialist.strategy';
+
+export class USMarketStrategy implements MarketSpecialistStrategy {
+  public readonly route: IntentRoute = 'US_MARKET';
+  public readonly attendantId: AttendantId = 'US_MARKET_AGENT';
+  public readonly allowedMarkets: readonly MarketScope[] = ['US', 'SHARED'];
+
+  constructor(
+    private readonly retriever: KnowledgeRetrieverPort,
+    private readonly llmFactory: LLMProviderStrategyFactoryPort
+  ) {}
+
+  public async execute(
+    input: MarketSpecialistExecutionInput
+  ): Promise<MarketSpecialistExecutionOutput> {
+    const contextualQuery = buildContextualRagQuery(
+      input.question,
+      input.history
+    );
+    const chunks = await this.retriever.retrieve({
+      queryText: contextualQuery,
+      allowedMarkets: this.allowedMarkets,
+      topK: 3,
+      minScore: 0.12,
+      providerConfig: input.context.providerConfig,
+    });
+
+    const citations = toCitations(chunks);
+    const ragContext = formatKnowledgeContextForPrompt(chunks);
+
+    const llmProvider = this.llmFactory.resolve(input.context.providerConfig);
+    const userPrompt = buildUSMarketUserPrompt({
+      ragContext,
+      question: input.question,
+    });
+
+    const llmResponse = await llmProvider.generateText({
+      systemPrompt: US_SPECIALIST_SYSTEM_PROMPT,
+      userPrompt,
+      history: input.history,
+      providerConfig: input.context.providerConfig,
+    });
+
+    return {
+      answer: llmResponse.content,
+      attendant: this.attendantId,
+      citations,
+      providerUsed: llmResponse.providerUsed,
+      modelUsed: llmResponse.modelUsed,
+      isLiveLLM: llmResponse.isLiveLLM,
+    };
+  }
+}

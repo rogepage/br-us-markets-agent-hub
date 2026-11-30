@@ -1,0 +1,28 @@
+[
+  {
+    "id": "us_operar_stocks_etfs_reits_fractional",
+    "market": "US",
+    "topic": "Como Operar Stocks, ETFs, REITs e Fractional Shares nos EUA",
+    "pergunta": "Como operar Stocks, ETFs, REITs e Fractional Shares (frações de ações) no mercado americano?",
+    "variações": [
+      "Qual o lote mínimo para comprar ações nos Estados Unidos?",
+      "O que são Fractional Shares, REITs e ADRs nas bolsas americanas?",
+      "Como comprar ações na NYSE e NASDAQ?"
+    ],
+    "resposta": "Operar no mercado americano é extremamente flexível em termos de tamanho de lote e variedade de ativos:\n\n1. **Lote Unitário e *Fractional Shares* (Frações de Ação)**:\n   - Nos EUA **não existe exigência de lote padrão de 100 ações** para o investidor de varejo: o lote normal já é de **1 única ação (*1 Share*)** usando o próprio ticker (ex.: `AAPL`, `MSFT`, `NVDA`, `SPY`).\n   - Além disso, a maioria das corretoras oferece **Fractional Shares**, permitindo comprar frações como `0.05` de uma ação a partir de **US$ 1,00 ou US$ 5,00** (*Dollar-Based Investing*).\n2. **Principais Classes de Ativos Negociados em Bolsa nos EUA**:\n   - **Stocks**: Ações de empresas americanas (`AAPL`, `AMZN`, `TSLA`).\n   - **ETFs (Exchange Traded Funds)**: Mais de 3.000 ETFs líquidos cobrindo índices (`SPY`, `VOO`, `QQQ`), renda fixa (`TLT`, `SGOV`, `BIL`), setores e commodities (`GLD`). Diferente do Brasil, os ETFs americanos costumam **distribuir dividendos em dinheiro** trimestralmente ou mensalmente.\n   - **REITs (Real Estate Investment Trusts)**: Empresas/fundos imobiliários listados em bolsa (ex.: `O` — Realty Income, `PLD` — Prologis) que por lei distribuem ao menos 90% do lucro tributável em dividendos.\n   - **ADRs (American Depositary Receipts)**: Recibos de empresas não-americanas negociados em dólar nas bolsas dos EUA (ex.: `PBR` para Petrobras, `VALE` para Vale, `TSM` para TSMC).",
+    "tags": ["stocks", "etfs", "reits", "adrs", "fractional shares", "spy", "voo", "qqq", "nyse", "nasdaq"]
+  },
+  {
+    "id": "us_pdt_rule_cash_vs_margin_orders",
+    "market": "US",
+    "topic": "Regra PDT (Pattern Day Trader), Conta Cash vs. Margin e Tipos de Ordens nos EUA",
+    "pergunta": "O que é a regra PDT (Pattern Day Trader) de US$ 25.000 e a diferença entre Cash Account e Margin Account nos EUA?",
+    "variações": [
+      "Como funciona o Day Trade de ações nos Estados Unidos e a regra PDT?",
+      "Preciso de 25 mil dólares para fazer day trade nos EUA?",
+      "Qual a diferença entre conta Cash e conta Margin e o que é Good Faith Violation?"
+    ],
+    "resposta": "Para operar com frequência (*Day Trade*) nos Estados Unidos, você precisa entender a diferença entre **Margin Account** e **Cash Account** e a regra **PDT (Pattern Day Trader)** da FINRA:\n\n1. **Regra PDT (*Pattern Day Trader Rule* — FINRA)**:\n   - Aplica-se exclusivamente a **Contas Margem (*Margin Accounts*)** operando Stocks e Options.\n   - Se você executar **4 ou mais Day Trades dentro de uma janela de 5 dias úteis** (e esses trades representarem mais de 6% do total de trades no período), sua conta é classificada como **Pattern Day Trader**.\n   - Um Pattern Day Trader é obrigado a manter um patrimônio líquido mínimo (**Equity**) de **US$ 25.000,00** na conta margem. Se o saldo ficar abaixo de US$ 25.000, a conta sofre restrição (*PDT Freeze*) para novos day trades por 90 dias.\n2. **Conta Cash (*Cash Account*) e Liquidação `T+1`**:\n   - A regra PDT **não se aplica a Contas Cash**! Porém, na Conta Cash você só pode operar com dinheiro já liquidado (*Settled Cash*, que leva `T+1` dia útil após uma venda).\n   - Se você comprar uma ação com dinheiro ainda não liquidado e vendê-la antes da liquidação, comete uma **GFV (*Good Faith Violation*)**.\n3. **Tipos de Ordens nas Corretoras Americanas**:\n   - **Market Order**, **Limit Order**, **Stop Order (Stop-Market)**, **Stop-Limit Order** e **Trailing Stop Order** (stop móvel automático em dólares ou percentual), com validades **DAY**, **GTC (*Good 'Til Canceled*)** e **EXT (*Extended Hours*)**.",
+    "tags": ["pdt", "pattern day trader", "25000", "finra", "margin account", "cash account", "good faith violation", "gfv", "day trade", "gtc"]
+  }
+]

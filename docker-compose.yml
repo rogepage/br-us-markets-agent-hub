@@ -1,0 +1,45 @@
+services:
+  superagente-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    container_name: superagente-financeiro-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - DEFAULT_LLM_PROVIDER=${DEFAULT_LLM_PROVIDER:-gemini}
+      - DEFAULT_LLM_MODEL=${DEFAULT_LLM_MODEL:-gemini-3-flash-preview}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - SESSION_TTL_MINUTES=${SESSION_TTL_MINUTES:-15}
+    volumes:
+      - ./data:/app/data:ro
+      - ./rag:/app/rag:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/knowledge"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  superagente-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: test
+    container_name: superagente-financeiro-test
+    environment:
+      - NODE_ENV=test
+      - SESSION_TTL_MINUTES=15
+    volumes:
+      - ./src:/app/src:ro
+      - ./data:/app/data:ro
+      - ./rag:/app/rag:ro
+      - ./tests:/app/tests:ro
+    profiles:
+      - test

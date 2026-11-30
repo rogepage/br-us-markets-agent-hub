@@ -1,0 +1,41 @@
+[
+  {
+    "id": "br_b3_minicontratos_win_wdo",
+    "market": "BR",
+    "topic": "Derivativos e Minicontratos Futuros na B3 (WIN e WDO)",
+    "pergunta": "Como funcionam e como operar os minicontratos futuros de Mini-Índice (WIN) e Mini-Dólar (WDO) na B3?",
+    "variações": [
+      "Como operar Mini-Índice e Mini-Dólar na B3?",
+      "Qual o valor por ponto do WIN e do WDO e qual a margem de garantia?",
+      "Como funcionam as letras de vencimento do Mini-Índice e Mini-Dólar?"
+    ],
+    "resposta": "Os **Minicontratos Futuros da B3** (segmento BM&F) são muito utilizados para *Day Trade*, *Swing Trade* e *Hedge* (proteção), operando sob o sistema de **Margem de Garantia** e **Ajuste Diário**:\n\n1. **Mini-Índice Ibovespa (`WIN`)**:\n   - **Código**: `WIN` + Letra do mês de vencimento (meses pares: `G`=Fev, `J`=Abr, `M`=Jun, `Q`=Ago, `V`=Out, `Z`=Dez) + 2 dígitos do ano (ex.: `WINZ26`).\n   - **Valor por ponto**: **R$ 0,20 por ponto** por minicontrato. A variação mínima (*tick*) é de 5 pontos (R$ 1,00).\n2. **Mini-Dólar (`WDO`)**:\n   - **Código**: `WDO` + Letra do mês de vencimento (todos os meses: `F`, `G`, `H`, `J`, `K`, `M`, `N`, `Q`, `U`, `V`, `X`, `Z`) + ano (ex.: `WDOF27`).\n   - **Valor por ponto**: **R$ 10,00 por ponto** por minicontrato. A variação mínima (*tick*) é de 0,5 ponto (R$ 5,00).\n3. **Margem de Garantia**: Para operar, você aloca margem na corretora (pode ser dinheiro, títulos do Tesouro Direto, CDBs ou ações elegíveis).\n4. **operação de Opções de Ações na B3**:\n   - Opções de Compra (**Call** — séries `A` a `L` para os meses de Jan a Dez) e Opções de Venda (**Put** — séries `M` a `X`). No Brasil, tradicionalmente as Calls eram estilo Americano/Europeu e as Puts estilo Europeu, mas hoje a B3 indica o estilo (Americano ou Europeu) diretamente na especificação de cada série, com vencimento mensal na **3ª sexta-feira do mês**.",
+    "tags": ["b3", "bmf", "mini indice", "mini dolar", "win", "wdo", "futuros", "opcoes", "margem de garantia", "day trade"]
+  },
+  {
+    "id": "br_renda_fixa_tesouro_cdb_lci",
+    "market": "BR",
+    "topic": "Renda Fixa no Brasil (Tesouro Direto, CDB, LCI, LCA)",
+    "pergunta": "Como funciona e como operar Renda Fixa no Brasil (Tesouro Direto, CDB, LCI, LCA e Debêntures)?",
+    "variações": [
+      "Qual a diferença entre Tesouro Selic, Tesouro IPCA+ e Tesouro Prefixado?",
+      "Como funciona a marcação a mercado no Tesouro Direto?",
+      "Diferença entre CDB, LCI e LCA no Brasil"
+    ],
+    "resposta": "O mercado de **Renda Fixa Brasileiro** é um dos mais líquidos e sofisticados do mundo, dividido em:\n\n1. **Títulos Públicos (Tesouro Direto)**:\n   - **Tesouro Selic (LFT)**: Pós-fixado atrelado à taxa Selic diária; baixa volatilidade, ideal para reserva de emergência e margem de garantia na B3.\n   - **Tesouro IPCA+ (NTN-B Principal / com Juros)**: Híbrido (variação da inflação IPCA + taxa prefixada real). Sofre **Marcação a Mercado** antes do vencimento (se a taxa de juros futura cair, o preço unitário do título sobe, permitindo ganho de capital na venda antecipada).\n   - **Tesouro Prefixado (LTN / NTN-F)**: Taxa nominal fixa conhecida no momento da compra.\n   - **Liquidez**: Recompra diária pelo Tesouro Nacional com liquidação em `D+1`.\n2. **Títulos Bancários (Com FGC até R$ 250 mil)**:\n   - **CDB (Certificado de Depósito Bancário)**: Geralmente remunerado em `% do CDI` (ex.: 100% a 110% do CDI). Sofre incidência de **IR pela Tabela Regressiva** (de 22,5% até 180 dias a 15% acima de 720 dias) e IOF nos primeiros 29 dias.\n   - **LCI (Letra de Crédito Imobiliário) e LCA (Agronegócio)**: **Isentas de Imposto de Renda** para pessoa física, respeitando os prazos mínimos regulatórios de carência.\n3. **Crédito Privado (Sem FGC)**: **Debêntures** (incluindo Debêntures Incentivadas isentas de IR), **CRI** e **CRA**.",
+    "tags": ["tesouro direto", "tesouro selic", "tesouro ipca", "renda fixa", "cdb", "cdi", "lci", "lca", "marcacao a mercado", "debentures"]
+  },
+  {
+    "id": "br_tributacao_ir_darf_b3",
+    "market": "BR",
+    "topic": "Tributação, Isenção de R$ 20 mil e DARF na B3",
+    "pergunta": "Como funciona o Imposto de Renda (IR), a isenção de R$ 20 mil e o pagamento de DARF na B3?",
+    "variações": [
+      "Quando sou isento de Imposto de Renda ao vender ações na B3?",
+      "Qual a alíquota de IR para Swing Trade e Day Trade no Brasil?",
+      "Como emitir e pagar o DARF código 6015 na bolsa brasileira?"
+    ],
+    "resposta": "Na **B3**, a apuração de Imposto de Renda sobre ganho de capital em Renda Variável é mensal e de responsabilidade do próprio investidor (recolhimento via **DARF código `6015`** até o último dia útil do mês seguinte ao da venda):\n\n1. **Isenção de R$ 20.000,00 no Mês**:\n   - Válida **exclusivamente para vendas de Ações no mercado à vista em operações de Swing Trade** (compra e venda em dias diferentes) cujo total de vendas brutas no mês seja inferior a **R$ 20.000,00**.\n   - *Atenção*: Essa isenção **não** vale para Day Trade, FIIs, ETFs, BDRs ou Futuros.\n2. **Alíquotas sobre o Lucro Líquido**:\n   - **Swing Trade (Ações, ETFs de ações, BDRs, Opções e Futuros)**: **15%** sobre o lucro líquido (já com 0,005% de IRRF 'dedo-duro' retido na nota de corretagem).\n   - **Day Trade (qualquer ativo na B3)**: **20%** sobre o lucro líquido (com 1% de IRRF retido na fonte).\n   - **Fundos Imobiliários (FIIs — ganho na venda da cota)**: **20%** tanto em Swing Trade quanto em Day Trade.\n3. **Compensação de Prejuízos**: Prejuízos acumulados podem ser abatidos de lucros futuros da **mesma modalidade** (prejuízo de Swing Trade compensa lucro de Swing Trade; prejuízo de Day Trade compensa lucro de Day Trade; prejuízo de FII compensa lucro de FII).\n4. **Dividendos e JCP no Brasil**: Dividendos de ações brasileiras são isentos na distribuição ao acionista conforme regra vigente, enquanto **JCP (Juros sobre Capital Próprio)** têm retenção de **15% exclusivo na fonte**.",
+    "tags": ["imposto de renda", "ir", "darf", "6015", "isencao 20 mil", "swing trade", "day trade", "jcp", "dividendos", "b3"]
+  }
+]

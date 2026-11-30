@@ -1,0 +1,41 @@
+[
+  {
+    "id": "shared_comparativo_derivativos_opcoes_futuros_br_vs_us",
+    "market": "SHARED",
+    "topic": "Comparativo de Derivativos: Opções e Futuros no Brasil (B3) vs. Estados Unidos (CBOE / CME)",
+    "pergunta": "Qual a diferença entre operar Opções e Contratos Futuros no Brasil (B3) e nos Estados Unidos (CBOE e CME)?",
+    "variações": [
+      "Compare as opções de ações da B3 com as Options americanas da CBOE",
+      "Diferença entre Mini-Índice/Mini-Dólar (WIN/WDO) na B3 e Micro E-mini (MES/MNQ) na CME",
+      "Por que o mercado de opções americano tem muito mais liquidez e vencimentos (0DTE e LEAPS)?"
+    ],
+    "resposta": "Operar derivativos (**Opções e Futuros**) no Brasil e nos Estados Unidos apresenta diferenças importantes de liquidez, horários e estrutura de vencimentos:\n\n1. **Opções de Ações e ETFs (B3 🇧🇷 vs. CBOE 🇺🇸)**:\n   - **Vencimentos**: Na **B3**, a liquidez se concentra fortemente no vencimento mensal (3ª sexta-feira do mês). Nos **EUA (CBOE)**, além dos vencimentos mensais, há altíssima liquidez em vencimentos **diários (`0DTE` em `SPY`, `QQQ`, `SPX`)**, **semanais (*Weeklies*)** e de **longo prazo (`LEAPS` de 1 a 3 anos)**.\n   - **Estilo de Exercício**: Nos EUA, **todas as opções de Stocks e ETFs (tanto Calls quanto Puts) são de Estilo Americano** (exercíveis a qualquer dia até o vencimento), enquanto opções de índices puros (`SPX`, `NDX`, `VIX`) são de Estilo Europeu e liquidadas em dinheiro (*Cash-Settled*). Na B3, historicamente as Puts eram europeias e as Calls americanas/europeias conforme a série.\n   - **Grade de Strikes (*Options Chain*)**: Nos EUA, dezenas de ativos possuem spreads de centavos entre Compra (*Bid*) e Venda (*Ask*), facilitando estruturas como *Iron Condor*, *Vertical Spreads*, *Calendar Spreads* e *Covered Calls*.\n2. **Contratos Futuros (BM&F B3 🇧🇷 vs. CME Group 🇺🇸)**:\n   - **Horário de Negociação**: Na B3, o `WIN` e o `WDO` negociam das `09h00 às 18h25/18h00 BRT`. Na **CME**, os futuros (`ES`/`MES` para S&P 500, `NQ`/`MNQ` para Nasdaq-100, `CL`/`MCL` para Petróleo, `GC`/`MGC` para Ouro) operam **23 horas por dia** (domingo a sexta).\n   - **Regra PDT**: Enquanto Stocks e Options em conta margem nos EUA exigem US$ 25.000 para Day Trade frequente (Regra PDT da FINRA), **os Contratos Futuros na CME (regulados pela CFTC/NFA) são isentos da Regra PDT**, permitindo fazer Day Trade ilimitado com contas menores.",
+    "tags": ["comparativo opcoes", "comparativo futuros", "b3 vs cboe", "b3 vs cme", "win vs mes", "0dte", "leaps", "options chain", "iron condor"]
+  },
+  {
+    "id": "shared_gestao_risco_position_sizing_stop",
+    "market": "SHARED",
+    "topic": "Gerenciamento de Risco, Position Sizing (Tamanho de Posição) e Relação Risco/Retorno",
+    "pergunta": "Como funciona o gerenciamento de risco, cálculo de tamanho de posição (Position Sizing) e relação Risco/Retorno para operar na bolsa?",
+    "variações": [
+      "Como calcular quantas ações ou contratos comprar em uma operação (Position Sizing)?",
+      "O que é a regra dos 1% ou 2% de risco por operação no trading?",
+      "Como funciona a relação Risco/Retorno (Risk/Reward Ratio) e Expectativa Matemática?"
+    ],
+    "resposta": "O **Gerenciamento de Risco** é universal tanto para operar na **B3 (em BRL)** quanto na **NYSE/NASDAQ/CME (em USD)**:\n\n1. **Regra do Risco Máximo por Operação (1% a 2% do Capital)**:\n   - Nunca arrisque mais do que **1% a 2% do seu patrimônio total** em uma única operação. Exemplo: Em uma conta de R$ 50.000 (ou US$ 10.000), a perda máxima caso o *Stop Loss* seja acionado deve ser de no máximo R$ 500 (ou US$ 100).\n2. **Fórmula de *Position Sizing* (Cálculo do Tamanho da Posição)**:\n   - O tamanho da posição é definido pela distância do seu **Stop Loss técnico**, e não por um valor arbitrário:\n     `Quantidade de Ações = (Risco Financeiro Máximo da Conta) / (Preço de Entrada - Preço do Stop Loss)`\n   - *Exemplo Prático*: Se você aceita perder no máximo US$ 100 na operação, vai comprar uma Stock a US$ 50,00 e o seu Stop Loss técnico está em US$ 48,00 (risco de US$ 2,00 por ação), você deve comprar exatamente **`50 ações`** (`100 / 2 = 50`).\n3. **Relação Risco/Retorno (*Risk/Reward Ratio*) e Expectativa Matemática**:\n   - Busque operações assimétricas onde o alvo de ganho seja maior que o risco assumido (ex.: **`1:2` ou `1:3`** — arriscar 1 para buscar 2 ou 3).\n   - Com uma relação Risco/Retorno de `1:2`, mesmo acertando apenas **40% das operações**, o resultado líquido no longo prazo é matematicamente lucrativo.",
+    "tags": ["gerenciamento de risco", "gestao de risco", "position sizing", "tamanho de posicao", "risco retorno", "risk reward", "stop loss", "expectativa matematica"]
+  },
+  {
+    "id": "shared_microestrutura_book_spread_slippage_analises",
+    "market": "SHARED",
+    "topic": "Microestrutura de Mercado (Book de Ofertas, Bid-Ask Spread, Slippage) e Análise Técnica vs. Fundamentalista",
+    "pergunta": "O que são Bid-Ask Spread, Slippage, Liquidez no Book de Ofertas e qual a diferença entre Análise Técnica e Fundamentalista?",
+    "variações": [
+      "Qual a diferença entre Bid (Compra), Ask (Venda), Spread e Slippage na bolsa?",
+      "Quando usar Ordem Limitada para evitar Slippage?",
+      "Diferença entre Análise Técnica (Price Action), Análise de Fluxo e Análise Fundamentalista"
+    ],
+    "resposta": "Compreender a microestrutura do livro de ofertas (*Order Book / Level 2*) evita custos invisíveis nas operações tanto no Brasil quanto nos EUA:\n\n1. **Conceitos de Microestrutura e Execução**:\n   - **Bid (Melhor Oferta de Compra)**: O maior preço que um comprador está disposto a pagar naquele instante no livro.\n   - **Ask / Offer (Melhor Oferta de Venda)**: O menor preço pelo qual um vendedor aceita vender naquele instante.\n   - **Bid-Ask Spread**: A diferença entre o *Ask* e o *Bid*. Ativos muito líquidos (`PETR4`, `VALE3`, `AAPL`, `SPY`) têm spread de apenas 1 centavo (*1 tick*). Ativos menos líquidos ou no *After-Hours* têm spreads largos.\n   - **Slippage (Derrapagem de Preço)**: Ocorre quando uma **Ordem a Mercado** (ou disparo de Stop a Mercado) consome vários níveis de preço do livro por falta de liquidez no topo ou durante alta volatilidade, executando a um preço médio pior que o esperado.\n2. **Escolas de Análise para Tomada de Decisão**:\n   - **Análise Fundamentalista (*Valuation & Buy and Hold*)**: Avalia balanços, geração de caixa, múltiplos (`P/L` ou `P/E`, `EV/EBITDA`, `P/VP` ou `P/B`, `ROE`, `Dividend Yield` e `Dívida Líquida/EBITDA`) para investir no longo prazo.\n   - **Análise Técnica / Gráfica (*Price Action & Indicadores*)**: Estuda tendências, suportes, resistências, médias móveis, volume e padrões de *candlesticks* para *Swing Trade* e *Day Trade*.\n   - **Análise Quantitativa & Fluxo**: Baseia-se em modelos estatísticos, *backtesting* sistemático e leitura da agressão institucional no livro de ofertas.",
+    "tags": ["bid", "ask", "spread", "slippage", "book de ofertas", "level 2", "analise tecnica", "analise fundamentalista", "price action", "valuation", "p/l", "ev/ebitda", "roe"]
+  }
+]

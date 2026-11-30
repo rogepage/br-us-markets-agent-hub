@@ -1,0 +1,41 @@
+[
+  {
+    "id": "br_b3_lote_padrao_fracionario",
+    "market": "BR",
+    "topic": "Operação de Ações na B3",
+    "pergunta": "Como funcionam o lote padrão e o mercado fracionário para operar ações na B3?",
+    "variações": [
+      "Como comprar menos de 100 ações na bolsa brasileira?",
+      "O que significa o F no final do ticker como PETR4F ou VALE3F?",
+      "Qual a diferença entre ON (3), PN (4) e Units (11) na B3?"
+    ],
+    "resposta": "Para operar ações na **B3** através do Home Broker da sua corretora, é fundamental conhecer a estrutura dos códigos (*tickers*) e lotes:\n\n1. **Estrutura dos Tickers na B3**:\n   - **4 letras + número `3`**: Ação Ordinária (**ON**), dá direito a voto em assembleia (ex.: `VALE3`, `WEGE3`, `BBAS3`).\n   - **4 letras + número `4` (ou `5`, `6`)**: Ação Preferencial (**PN**), dá preferência no recebimento de dividendos (ex.: `PETR4`, `ITUB4`).\n   - **4 letras + número `11`**: **Units** (pacote de ações ON + PN, ex.: `SANB11`, `TAEE11`), **FIIs** (Fundos Imobiliários, ex.: `HGLG11`) ou **ETFs** (ex.: `BOVA11`, `IVVB11`).\n2. **Lote Padrão (múltiplos de 100 ações)**:\n   - Usa o ticker normal (`PETR4`). A quantidade mínima é **100 ações** (100, 200, 300...).\n3. **Mercado Fracionário (1 a 99 ações)**:\n   - Basta adicionar a letra **`F`** ao final do ticker (ex.: `PETR4F`, `VALE3F`). Permite comprar a partir de **1 única ação**.",
+    "tags": ["b3", "acoes", "lote padrao", "fracionario", "ticker", "on", "pn", "units", "home broker"]
+  },
+  {
+    "id": "br_b3_tipos_de_ordens_home_broker",
+    "market": "BR",
+    "topic": "Tipos de Ordens no Home Broker (B3)",
+    "pergunta": "Quais são os tipos de ordens para operar no Home Broker na B3?",
+    "variações": [
+      "Como enviar uma ordem limitada, a mercado ou stop loss na B3?",
+      "O que é ordem VAC, VTD e Stop Gain no Home Broker?",
+      "Passo a passo para comprar e vender ativos na B3"
+    ],
+    "resposta": "Ao operar no **Home Broker** ou plataforma gráfica ( como Profit/Tryd) na **B3**, você utiliza os seguintes tipos de ordens:\n\n1. **Ordem a Mercado (*Market Order*)**: Executa a compra ou venda imediatamente pelo melhor preço disponível no livro de ofertas (*book*) da B3.\n2. **Ordem Limitada (*Limit Order*)**: Você define o preço máximo que aceita pagar na compra (ou preço mínimo na venda). A ordem fica apregoada no *book* até ser executada ou expirar.\n3. **Ordem Stop (Stop Loss / Stop Gain)**: Possui dois preços configurados:\n   - **Preço de Disparo (*Trigger*)**: Cotação que ativa o envio da ordem para a B3.\n   - **Preço Limite (*Limit*)**: Preço até o qual a ordem pode ser executada após o disparo (deve-se deixar uma margem de *spread*/folga entre o disparo e o limite para evitar que a ordem 'pule' sem execução em movimentos rápidos).\n4. **Validades de Ordem na B3**:\n   - **Para o Dia**: Expira no fechamento do pregão atual.\n   - **VTD (Válida até Determinada Data)**: Permanece ativa até a data escolhida.\n   - **VAC (Válida até Cancelar)**: Permanece ativa até ser executada ou cancelada manualmente.",
+    "tags": ["b3", "home broker", "tipos de ordens", "ordem limitada", "ordem a mercado", "stop loss", "stop gain", "vac", "vtd"]
+  },
+  {
+    "id": "br_b3_fiis_etfs_bdrs",
+    "market": "BR",
+    "topic": "Operação de FIIs, ETFs e BDRs na B3",
+    "pergunta": "Como operar Fundos Imobiliários (FIIs), ETFs e BDRs na B3?",
+    "variações": [
+      "Qual o lote mínimo para comprar FIIs, ETFs e BDRs na B3?",
+      "O que são BDRs e como funcionam na bolsa brasileira?",
+      "FIIs pagam dividendos isentos no Brasil?"
+    ],
+    "resposta": "Diferente das ações tradicionais na B3, **FIIs, ETFs e BDRs já têm lote padrão de 1 única cota** (não precisam da letra `F` no final):\n\n1. **FIIs (Fundos de Investimento Imobiliário — final `11`, ex.: `HGLG11`, `KNRI11`)**:\n   - Negociados a partir de **1 cota**.\n   - Os rendimentos mensais distribuídos são **isentos de Imposto de Renda** para pessoas físicas (desde que o fundo atenda às regras legais de pulverização), mas o **ganho de capital na venda das cotas paga 20% de IR** via DARF (sem isenção de R$ 20 mil).\n2. **ETFs (Exchange Traded Funds — final `11`, ex.: `BOVA11`, `IVVB11`, `SMAL11`)**:\n   - Negociados a partir de **1 cota**.\n   - Seguem índices de mercado. No Brasil, a maioria dos ETFs de renda variável reinveste os dividendos internamente ( embora já existam ETFs pagadores de dividendos na B3). Ganho na venda de ETF de ações tem alíquota de **15% em Swing Trade** e **20% em Day Trade**.\n3. **BDRs (Brazilian Depositary Receipts — finais `34`, `35`, `39`, ex.: `AAPL34`, `NVDC34`, `BIYW39`)**:\n   - Certificados negociados em Reais (BRL) na B3 lastreados em ações ou ETFs estrangeiros. Negociados a partir de **1 unidade**.",
+    "tags": ["b3", "fii", "fiis", "etf", "bdr", "fundo imobiliario", "aapl34", "ivvb11", "bova11"]
+  }
+]

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "br_b3_aluguel_acoes_btc",
+    "market": "BR",
+    "topic": "Aluguel de Ações (BTC) e Venda a Descoberto (Short) na B3",
+    "pergunta": "Como funciona o aluguel de ações (BTC) e como operar vendido (Short Selling) na B3?",
+    "variações": [
+      "Como ganhar renda extra alugando minhas ações na B3 (Doador BTC)?",
+      "Como operar vendido (Short) em ações na bolsa brasileira?",
+      "Qual a diferença entre Doador e Tomador no BTC da B3?"
+    ],
+    "resposta": "Na **B3**, o serviço de empréstimo de ativos (historicamente chamado de **BTC — Banco de Títulos CBLC**) permite tanto rentabilizar uma carteira de longo prazo quanto operar vendido (*Short Selling*):\n\n1. **Pontas da Operação**:\n   - **Doador (Investidor de Longo Prazo)**: Disponibiliza suas ações para aluguel e recebe uma taxa anual proporcional ao período emprestado. O Doador **continua tendo direito aos proventos (Dividendos e JCP)** pagos pela empresa durante o aluguel (reembolsados pela B3), mas perde temporariamente o direito de voto em assembleia.\n   - **Tomador (*Short Seller*)**: Aluga as ações pagando a taxa de BTC mais a comissão da corretora para vendê-las no mercado à vista, visando recomprá-las mais barato no futuro.\n2. **Como Operar Vendido (*Short Selling*) na B3**:\n   - **No Day Trade**: Você pode vender a ação no Home Broker/Profit sem tê-la em carteira, desde que zere (recompre) a posição no mesmo pregão.\n   - **No Swing Trade**: Ao dormir vendido de um dia para o outro, você precisa tomar o ativo em aluguel (muitas corretoras fazem o *BTC Automático* se você não alugar manualmente) e manter **Margem de Garantia** depositada (em dinheiro, Tesouro Direto ou outras ações com deságio/*haircut*).\n3. **Tributação do BTC**:\n   - Para o **Doador**: A remuneração recebida pelo aluguel é tributada exclusivamente na fonte pela **Tabela Regressiva de Renda Fixa** (22,5% a 15%).\n   - Para o **Tomador**: O custo do aluguel pago pode ser deduzido do lucro bruto da operação de venda a descoberto para apuração do DARF (15% em Swing Trade / 20% em Day Trade).",
+    "tags": ["b3", "btc", "aluguel de acoes", "short", "short selling", "venda a descoberto", "doador", "tomador", "margem de garantia"]
+  },
+  {
+    "id": "br_b3_circuit_breaker_e_leiloes",
+    "market": "BR",
+    "topic": "Circuit Breaker e Regras de Leilão de Ações na B3",
+    "pergunta": "Como funcionam o Circuit Breaker e os túneis de leilão de ações na B3?",
+    "variações": [
+      "Quando é acionado o Circuit Breaker na bolsa brasileira B3?",
+      "Por que uma ação entra em leilão durante o pregão da B3?",
+      "Quais são os estágios de queda de 10%, 15% e 20% do Circuit Breaker?"
+    ],
+    "resposta": "A **B3** possui dois mecanismos automáticos de proteção contra volatilidade extrema durante o pregão:\n\n1. **Circuit Breaker (Paralisação Geral do Mercado)**:\n   - É acionado com base na queda do índice **Ibovespa** em relação ao fechamento do dia anterior:\n     - **Estágio 1 (Queda de `-10%` no Ibovespa)**: As negociações são interrompidas por **30 minutos**.\n     - **Estágio 2 (Queda de `-15%` no Ibovespa após reabertura)**: As negociações são interrompidas por **1 hora**.\n     - **Estágio 3 (Queda de `-20%` no Ibovespa)**: As negociações são suspensas por tempo determinado pela B3, que comunica ao mercado o horário de retomada.\n   - *Regra de final de pregão*: O Circuit Breaker não é iniciado nos últimos 30 minutos da sessão regular.\n2. **Túneis de Negociação e Leilões Individuais por Ativo**:\n   - Mesmo sem Circuit Breaker geral, uma ação individual entra em **Leilão Automático** na B3 quando ocorre:\n     - **Oscilação brusca** além do túnel de rejeição/leilão em relação ao último negócio ou preço de abertura.\n     - **Ordem de grande lote** que represente percentual relevante da média diária negociada da companhia.\n   - Durante o leilão individual, as ordens são registradas no livro, mas nenhum negócio é fechado até o encerramento do leilão no preço de equilíbrio (*preço teórico*). Cancelamentos de ofertas que estejam participando do preço teórico são bloqueados ou prorrogam o leilão para evitar manipulação (*spoofing*).",
+    "tags": ["b3", "circuit breaker", "ibovespa", "leilao", "tuneis de negociacao", "volatilidade", "pregao"]
+  },
+  {
+    "id": "br_b3_mercado_a_termo_e_chamada_margem",
+    "market": "BR",
+    "topic": "Mercado a Termo e Chamada de Margem na B3",
+    "pergunta": "Como funciona o Mercado a Termo de ações e a Chamada de Margem na B3?",
+    "variações": [
+      "O que é compra a termo de ações na B3?",
+      "Como funciona o deságio (haircut) e a chamada de margem na bolsa brasileira?"
+    ],
+    "resposta": "O **Mercado a Termo da B3** permite comprar ou vender uma quantidade de ações hoje para liquidação financeira em uma data futura pré-determinada (comumente 30, 60, 90, 180 ou 360 dias):\n\n1. **Funcionamento da Compra a Termo**:\n   - O comprador a termo trava o preço da ação hoje acrescido de uma taxa de juros prefixada do período (geralmente baseada na curva do DI futuro).\n   - Você não desembolsa o valor total das ações no ato: basta depositar **Margem de Garantia** (que pode ser em títulos do Tesouro Direto, CDBs da corretora ou ações da própria carteira com *deságio/haircut* definido pela B3).\n2. **Chamada de Margem (*Margin Call*)**:\n   - Se o preço da ação comprada a termo (ou posição em futuros/venda a descoberto) cair, a B3 recalcula o risco diariamente e exige depósito de margem adicional (**Chamada de Margem**).\n   - Caso o investidor não cubra a margem chamada dentro do prazo, a área de risco da corretora executa a **zeragem compulsória** das posições ou liquida garantias.",
+    "tags": ["b3", "mercado a termo", "compra a termo", "chamada de margem", "margin call", "haircut", "desagio", "zeragem"]
+  }
+]

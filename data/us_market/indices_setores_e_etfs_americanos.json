@@ -1,0 +1,28 @@
+[
+  {
+    "id": "us_indices_sp500_nasdaq100_dow_russell_setores",
+    "market": "US",
+    "topic": "Grandes Índices Americanos (S&P 500, Nasdaq-100, Dow Jones, Russell 2000) e ETFs Setoriais (GICS)",
+    "pergunta": "Quais são os principais índices do mercado americano (S&P 500, Nasdaq-100, Dow Jones, Russell 2000) e como operá-los via ETFs?",
+    "variações": [
+      "Qual a diferença entre SPY, VOO, IVV, QQQ, DIA e IWM nos Estados Unidos?",
+      "Quais são os 11 setores do S&P 500 e seus ETFs (XLK, XLF, XLE, XLV)?",
+      "Como investir nos principais índices americanos?"
+    ],
+    "resposta": "O mercado americano possui quatro grandes índices de referência (*benchmarks*) e uma família de ETFs setoriais altamente líquidos:\n\n1. **Os 4 Grandes Índices dos EUA e seus ETFs**:\n   - **S&P 500 (`SPX`)**: Reúne as 500 maiores empresas de capital aberto dos EUA ponderadas por valor de mercado (representa ~80% da capitalização da bolsa americana).\n     - *ETFs principais*: **`SPY`** (maior liquidez para trading e opções 0DTE), **`VOO`** (Vanguard — baixíssima taxa de administração `0,03% a.a.`) e **`IVV`** (BlackRock iShares).\n   - **Nasdaq-100 (`NDX`)**: As 100 maiores empresas não-financeiras listadas na NASDAQ, com forte peso em Tecnologia e Inteligência Artificial (`AAPL`, `MSFT`, `NVDA`, `AMZN`, `META`, `GOOGL`).\n     - *ETFs principais*: **`QQQ`** (mais líquido para opções e trading) e **`QQQM`** (taxa de administração menor para longo prazo).\n   - **Dow Jones Industrial Average (`DJIA`)**: Índice histórico de 30 grandes empresas líderes (*Blue Chips*) ponderado pelo preço da ação (*ETF*: **`DIA`**).\n   - **Russell 2000 (`RUT`)**: Termômetro das 2.000 empresas americanas de menor capitalização (**Small Caps** — *ETF*: **`IWM`**).\n2. **Os 11 Setores do S&P 500 (Select Sector SPDR ETFs)**:\n   - Tecnologia (**`XLK`**), Financeiro (**`XLF`**), Saúde (**`XLV`**), Energia (**`XLE`**), Consumo Discricionário (**`XLY`**), Consumo Básico (**`XLP`**), Industrial (**`XLI`**), Utilities (**`XLU`**), Materiais (**`XLB`**), Imobiliário (**`XLRE`**) e Comunicações (**`XLC`**).",
+    "tags": ["s&p 500", "sp500", "spx", "nasdaq 100", "ndx", "dow jones", "russell 2000", "spy", "voo", "ivv", "qqq", "qqqm", "dia", "iwm", "xlk", "xlf", "xle", "xlv", "setores eua"]
+  },
+  {
+    "id": "us_etfs_dividendos_e_etfs_irlandeses_ucits",
+    "market": "US",
+    "topic": "ETFs de Dividendos nos EUA (SCHD, VYM, DGRO) e ETFs Irlandeses de Acumulação (UCITS)",
+    "pergunta": "Como funcionam os ETFs de dividendos nos EUA (SCHD, VYM, DGRO) e qual a vantagem dos ETFs Irlandeses (UCITS) para investidores estrangeiros?",
+    "variações": [
+      "Quais são os principais ETFs de crescimento de dividendos nos Estados Unidos (Dividend Growth)?",
+      "Por que muitos brasileiros investem no S&P 500 via ETFs Irlandeses (CSPX, VUAA, VWRA)?",
+      "Como reduzir o imposto de dividendos de 30% para 15% e evitar o Estate Tax americano com ETFs Irlandeses?"
+    ],
+    "resposta": "Ao montar uma carteira internacional dolarizada, existem duas estratégias muito utilizadas:\n\n1. **ETFs Americanos de Dividendos (*Dividend Growth & High Yield*)**:\n   - **Dividend Aristocrats (`NOBL`)**: Empresas do S&P 500 que aumentam seus dividendos ininterruptamente há pelo menos **25 anos consecutivos**.\n   - **ETFs populares de dividendos na NYSE/NASDAQ**: **`SCHD`** (Schwab US Dividend Equity), **`VYM`** (Vanguard High Dividend Yield), **`DGRO`** (iShares Core Dividend Growth) e ETFs de renda mensal com opções cobertas (*Covered Call ETFs*) como **`JEPI`** e **`JEPQ`**.\n2. **ETFs Domiciliados na Irlanda (Padrão Europeu `UCITS` — negociados em Londres/LSE em USD via Interactive Brokers)**:\n   - Para investidores residentes no Brasil, os ETFs Irlandeses que investem em ações americanas (ex.: **`VUAA`** ou **`CSPX`** para o S&P 500, e **`VWRA`** para o mundo todo) oferecem três vantagens estruturais:\n     1. **Acordo Bitributação EUA-Irlanda (15% vs. 30%)**: O fundo irlandês sofre retenção de apenas **15%** sobre os dividendos das ações americanas na fonte (em vez dos **30%** retidos quando a pessoa física compra `VOO`/`SPY` diretamente nos EUA).\n     2. **ETFs de Acumulação (*Accumulating*)**: Reinvestem os dividendos automaticamente dentro do próprio ETF sem distribuí-los ao cotista, diferindo o imposto para o momento da venda futura.\n     3. **Isenção do *Estate Tax* Americano**: Como o ETF é domiciliado na Irlanda (e não é um ativo *US-Situs*), não entra no limite de US$ 60.000 do imposto de herança americano.",
+    "tags": ["schd", "vym", "dgro", "nobl", "dividend aristocrats", "jepi", "jepq", "etfs irlandeses", "ucits", "vuaa", "cspx", "vwra", "acumulacao", "estate tax"]
+  }
+]

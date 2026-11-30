@@ -1,0 +1,28 @@
+[
+  {
+    "id": "us_nyse_nasdaq_sec_finra_sipc",
+    "market": "US",
+    "topic": "Estrutura do Mercado Financeiro Americano (NYSE, NASDAQ, SEC, FINRA, SIPC)",
+    "pergunta": "Como funciona o mercado financeiro americano e qual a diferença entre NYSE, NASDAQ, SEC, FINRA e SIPC?",
+    "variações": [
+      "Como é estruturado o mercado de capitais dos Estados Unidos?",
+      "Qual a diferença entre a NYSE e a NASDAQ?",
+      "O que é o SIPC e como minhas ações são protegidas nos EUA?"
+    ],
+    "resposta": "Ao contrário do Brasil (que concentra tudo na B3), o **Mercado Financeiro Americano (US Market)** opera em um ecossistema descentralizado de múltiplas bolsas interconectadas pelo **NMS (National Market System)**:\n\n1. **Principais Bolsas (*Exchanges*)**:\n   - **NYSE (New York Stock Exchange)**: Maior bolsa do mundo em capitalização de mercado; combina pregão eletrônico com *Designated Market Makers (DMMs)* em Wall Street. Tradicional para grandes corporações industriais, financeiras e de consumo (ex.: `JPM`, `KO`, `BRK.B`).\n   - **NASDAQ**: Bolsa 100% eletrônica baseada em rede de *dealers/market makers*, famosa por concentrar gigantes de tecnologia e crescimento (ex.: `AAPL`, `MSFT`, `NVDA`, `GOOGL`, `AMZN`).\n   - **CME Group / CBOE**: Referências globais para futuros (`ES`, `NQ`, commodities) e opções (`SPX`, `VIX`).\n2. **Reguladores e Proteção ao Investidor**:\n   - **SEC (Securities and Exchange Commission)**: Órgão federal regulador do mercado de capitais americano (equivalente à CVM no Brasil).\n   - **FINRA (Financial Industry Regulatory Authority)**: Entidade autorreguladora que supervisiona corretoras (*broker-dealers*) e impõe regras operacionais como a **PDT Rule**.\n   - **SIPC (Securities Investor Protection Corporation)**: Protege clientes de corretoras membros nos EUA em até **US$ 500.000 por conta** (incluindo até **US$ 250.000 em dinheiro/cash**) em caso de insolvência da corretora.\n   - **FDIC**: Garante depósitos bancários em bancos americanos membros em até **US$ 250.000**.",
+    "tags": ["nyse", "nasdaq", "sec", "finra", "sipc", "fdic", "cme", "cboe", "mercado americano", "estados unidos"]
+  },
+  {
+    "id": "us_horarios_premarket_afterhours_t1",
+    "market": "US",
+    "topic": "Horários de Negociação (Regular, Pre-Market, After-Hours) e Liquidação T+1 nos EUA",
+    "pergunta": "Quais são os horários de negociação das bolsas americanas (NYSE e NASDAQ) e o prazo de liquidação T+1?",
+    "variações": [
+      "Que horas abre e fecha a bolsa americana (NYSE e NASDAQ)?",
+      "Como funcionam o Pre-Market e o After-Hours nos Estados Unidos?",
+      "Qual o prazo de liquidação de ações nos EUA (T+1)?"
+    ],
+    "resposta": "As bolsas americanas (**NYSE e NASDAQ**) operam no fuso **ET (Eastern Time — Horário de Nova York)** com sessões estendidas muito ativas:\n\n1. **Pre-Market (Pré-Mercado)**:\n   - **`04:00 AM às 09:30 AM ET`** (a maioria das corretoras de varejo libera entre `07:00 AM` e `09:30 AM ET`). Muito utilizado para reagir a balanços (*earnings*) divulgados antes da abertura.\n2. **Regular Trading Hours (Pregão Regular)**:\n   - **`09:30 AM às 04:00 PM ET`** (equivalente a `10h30 às 17h00` no horário de Brasília durante o horário de verão americano, ou `11h30 às 18h00` no horário de inverno dos EUA).\n3. **After-Hours (Pós-Mercado)**:\n   - **`04:00 PM às 08:00 PM ET`**. Nas sessões de *Pre-Market* e *After-Hours*, só são aceitas **Ordens Limitadas (*Limit Orders*)** devido à menor liquidez e spreads mais largos.\n4. **Liquidação `T+1` (*Trade Date + 1 Business Day*)**:\n   - Desde maio de 2024, a SEC reduziu o ciclo de liquidação padrão de Stocks e ETFs nos EUA para **`T+1`** (1 dia útil após a operação, mais rápido que o `D+2` da B3).",
+    "tags": ["nyse", "nasdaq", "horario", "pre-market", "after-hours", "regular hours", "t+1", "liquidacao", "eua"]
+  }
+]

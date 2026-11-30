@@ -1,0 +1,7 @@
+node_modules
+.next
+.git
+.DS_Store
+*.log
+cross-service-superagente-feat-alteracao-cargos
+cross-service-superagente-feat-alteracao-cargos.zip
