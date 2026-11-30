@@ -15,6 +15,14 @@ interface Citation {
   snippet: string;
 }
 
+interface StageTimings {
+  memoryMs: number;
+  orchestratorMs: number;
+  ragRetrievalMs: number;
+  llmGenerationMs: number;
+  totalMs: number;
+}
+
 interface UIMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -26,6 +34,7 @@ interface UIMessage {
   providerUsed?: string;
   modelUsed?: string;
   durationMs?: number;
+  timings?: StageTimings;
   disclaimer?: string;
   orchestratorReasoning?: string;
   isLiveLLM?: boolean;
@@ -246,6 +255,7 @@ export default function SuperAgentePage() {
   const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
   const [inputText, setInputText] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [thinkingStep, setThinkingStep] = useState<number>(0);
   const [feedbackStatus, setFeedbackStatus] = useState<string | null>(null);
   const [threadResetIndex, setThreadResetIndex] = useState<number>(1);
   const [messages, setMessages] = useState<UIMessage[]>([
@@ -279,6 +289,18 @@ export default function SuperAgentePage() {
     }, 40);
     return () => clearTimeout(timer);
   }, [messages, isLoading]);
+
+  // Alterna o estágio visual de "pesquisando / pensando" enquanto aguarda a IA
+  useEffect(() => {
+    if (!isLoading) {
+      setThinkingStep(0);
+      return;
+    }
+    const interval = setInterval(() => {
+      setThinkingStep((prev) => (prev + 1) % 3);
+    }, 850);
+    return () => clearInterval(interval);
+  }, [isLoading]);
 
   // Inicializa sessionId, carrega config BYOK do localStorage e consulta status das chaves no servidor
   useEffect(() => {
@@ -413,6 +435,7 @@ export default function SuperAgentePage() {
         providerUsed: data.providerUsed,
         modelUsed: data.modelUsed,
         durationMs: data.durationMs,
+        timings: data.timings,
         disclaimer: data.disclaimer,
         orchestratorReasoning: data.orchestratorReasoning,
         isLiveLLM: data.isLiveLLM,
@@ -689,6 +712,27 @@ export default function SuperAgentePage() {
                     </div>
                   )}
 
+                  {m.timings && (
+                    <div className="timings-bar">
+                      <span className="timing-pill">
+                        ⏱️ <strong>Total:</strong> {m.timings.totalMs}ms
+                      </span>
+                      <span className="timing-pill">
+                        💾 <strong>Memória:</strong> {m.timings.memoryMs}ms
+                      </span>
+                      <span className="timing-pill">
+                        🧭 <strong>Orquestrador:</strong> {m.timings.orchestratorMs}ms
+                      </span>
+                      <span className="timing-pill">
+                        🔎 <strong>Busca RAG:</strong> {m.timings.ragRetrievalMs}ms
+                      </span>
+                      <span className="timing-pill">
+                        🧠 <strong>IA ({m.providerUsed}):</strong>{' '}
+                        {m.timings.llmGenerationMs}ms
+                      </span>
+                    </div>
+                  )}
+
                   {m.disclaimer && (
                     <div
                       style={{
@@ -706,17 +750,43 @@ export default function SuperAgentePage() {
 
             {isLoading && (
               <div className="message-bubble message-assistant">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                  <strong>🧠 Processando no Pipeline Multi-Agente...</strong>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    1. Orquestrador classificando mercado (Brasil B3 vs. EUA NYSE/NASDAQ)...
-                  </span>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    2. Buscando documentos relevantes na base RAG...
-                  </span>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    3. Agente Especialista analisando e sintetizando resposta...
-                  </span>
+                <div className="thinking-card">
+                  <div className="thinking-icon-wrap" aria-hidden="true">
+                    <div className="thinking-ring" />
+                    <span className="thinking-core">
+                      {thinkingStep === 0 ? '🧭' : thinkingStep === 1 ? '🔎' : '🧠'}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                    <strong>
+                      {thinkingStep === 0
+                        ? 'Orquestrador analisando sua pergunta...'
+                        : thinkingStep === 1
+                          ? 'Pesquisando na base de conhecimento RAG...'
+                          : 'Especialista pensando e estruturando a resposta...'}
+                    </strong>
+                    <span
+                      className={`thinking-step ${
+                        thinkingStep === 0 ? 'thinking-step-active' : ''
+                      }`}
+                    >
+                      1. Classificando mercado (Brasil B3 vs. EUA NYSE/NASDAQ)
+                    </span>
+                    <span
+                      className={`thinking-step ${
+                        thinkingStep === 1 ? 'thinking-step-active' : ''
+                      }`}
+                    >
+                      2. Recuperando documentos e regras relevantes no RAG
+                    </span>
+                    <span
+                      className={`thinking-step ${
+                        thinkingStep === 2 ? 'thinking-step-active' : ''
+                      }`}
+                    >
+                      3. Sintetizando análise com o provedor {provider.toUpperCase()}
+                    </span>
+                  </div>
                 </div>
               </div>
             )}

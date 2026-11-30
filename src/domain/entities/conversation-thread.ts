@@ -27,6 +27,14 @@ export interface ConversationThread {
   readonly feedback?: FeedbackType;
 }
 
+export interface StageTimings {
+  readonly memoryMs: number;
+  readonly orchestratorMs: number;
+  readonly ragRetrievalMs: number;
+  readonly llmGenerationMs: number;
+  readonly totalMs: number;
+}
+
 export interface ChatReply {
   readonly requestId: string;
   readonly sessionId: string;
@@ -38,6 +46,7 @@ export interface ChatReply {
   readonly providerUsed: LLMProviderId;
   readonly modelUsed: string;
   readonly durationMs: number;
+  readonly timings?: StageTimings;
   readonly disclaimer: string;
   readonly orchestratorReasoning?: string;
   readonly isLiveLLM?: boolean;

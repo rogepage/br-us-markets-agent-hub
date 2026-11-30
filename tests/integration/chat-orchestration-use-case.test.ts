@@ -23,6 +23,10 @@ describe('ChatOrchestrationUseCase — End-to-End Multi-Agent RAG, Memory TTL & 
     expect(reply.citations.length).toBeGreaterThan(0);
     expect(reply.citations[0].market).toBe('BR');
     expect(reply.message).toContain('Lote Padrão');
+    expect(reply.timings).toBeDefined();
+    expect(reply.timings?.totalMs).toBeGreaterThanOrEqual(1);
+    expect(reply.timings?.ragRetrievalMs).toBeGreaterThanOrEqual(1);
+    expect(reply.timings?.llmGenerationMs).toBeGreaterThanOrEqual(1);
   });
 
   it('routes US questions to US_MARKET_AGENT and returns US citations without BR leakage', async () => {

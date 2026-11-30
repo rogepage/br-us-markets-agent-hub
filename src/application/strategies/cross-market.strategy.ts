@@ -35,6 +35,7 @@ export class CrossMarketStrategy implements MarketSpecialistStrategy {
       input.question,
       input.history
     );
+    const ragStart = performance.now();
     // Executa recuperação paralela nas três frentes (BR, US e SHARED)
     const [sharedChunks, brChunks, usChunks] = await Promise.all([
       this.retriever.retrieve({
@@ -59,6 +60,7 @@ export class CrossMarketStrategy implements MarketSpecialistStrategy {
         providerConfig: input.context.providerConfig,
       }),
     ]);
+    const ragRetrievalMs = Math.max(1, Math.round(performance.now() - ragStart));
 
     const mergedMap = new Map<string, (typeof sharedChunks)[number]>();
     for (const chunk of [...sharedChunks, ...brChunks, ...usChunks]) {
@@ -81,12 +83,14 @@ export class CrossMarketStrategy implements MarketSpecialistStrategy {
       question: input.question,
     });
 
+    const llmStart = performance.now();
     const llmResponse = await llmProvider.generateText({
       systemPrompt: CROSS_MARKET_SYSTEM_PROMPT,
       userPrompt,
       history: input.history,
       providerConfig: input.context.providerConfig,
     });
+    const llmGenerationMs = Math.max(1, Math.round(performance.now() - llmStart));
 
     return {
       answer: llmResponse.content,
@@ -95,6 +99,8 @@ export class CrossMarketStrategy implements MarketSpecialistStrategy {
       providerUsed: llmResponse.providerUsed,
       modelUsed: llmResponse.modelUsed,
       isLiveLLM: llmResponse.isLiveLLM,
+      ragRetrievalMs,
+      llmGenerationMs,
     };
   }
 }

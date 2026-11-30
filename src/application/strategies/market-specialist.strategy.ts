@@ -22,6 +22,8 @@ export interface MarketSpecialistExecutionOutput {
   readonly providerUsed: LLMProviderId;
   readonly modelUsed: string;
   readonly isLiveLLM?: boolean;
+  readonly ragRetrievalMs: number;
+  readonly llmGenerationMs: number;
 }
 
 export interface MarketSpecialistStrategy {

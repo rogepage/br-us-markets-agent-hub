@@ -46,7 +46,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
   }
 
   public async execute(input: ChatOrchestrationInput): Promise<ChatReply> {
-    const startedAt = this.clockPort.now().getTime();
+    const totalStartPerf = performance.now();
     const trimmedMessage = input.messageText?.trim() ?? '';
 
     if (!trimmedMessage) {
@@ -65,7 +65,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         feedbackTextOrEmoji: trimmedMessage,
       });
 
-      const durationMs = Math.max(1, this.clockPort.now().getTime() - startedAt);
+      const durationMs = Math.max(1, Math.round(performance.now() - totalStartPerf));
       const modelUsed =
         input.context.providerConfig.model ??
         DEFAULT_PROVIDER_MODELS[input.context.providerConfig.provider];
@@ -93,11 +93,19 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         providerUsed: input.context.providerConfig.provider,
         modelUsed,
         durationMs,
+        timings: {
+          memoryMs: 0,
+          orchestratorMs: 0,
+          ragRetrievalMs: 0,
+          llmGenerationMs: 0,
+          totalMs: durationMs,
+        },
         disclaimer: EDUCATIONAL_DISCLAIMER,
       };
     }
 
     // 2. Carrega thread ativa (ou cria/hidrata se não existir ou estiver expirada pelo TTL)
+    const memoryStartPerf = performance.now();
     let activeThread = await this.memoryPort.getActiveThread(
       input.context.sessionId,
       now,
@@ -127,16 +135,22 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         );
       }
     }
+    const memoryMs = Math.max(1, Math.round(performance.now() - memoryStartPerf));
 
     const history: readonly ChatMessage[] = activeThread ? activeThread.messages : [];
 
     // 3. Orquestrador classifica a intenção
+    const orchestratorStartPerf = performance.now();
     const classification = await this.orchestrator.classify({
       messageText: trimmedMessage,
       history,
       providerConfig: input.context.providerConfig,
       forcedMarket: input.forcedMarket,
     });
+    const orchestratorMs = Math.max(
+      1,
+      Math.round(performance.now() - orchestratorStartPerf)
+    );
 
     const defaultModel =
       input.context.providerConfig.model ??
@@ -171,7 +185,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         now
       );
 
-      const durationMs = Math.max(1, this.clockPort.now().getTime() - startedAt);
+      const durationMs = Math.max(1, Math.round(performance.now() - totalStartPerf));
       return {
         requestId: input.context.requestId,
         sessionId: input.context.sessionId,
@@ -183,6 +197,13 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         providerUsed: input.context.providerConfig.provider,
         modelUsed: defaultModel,
         durationMs,
+        timings: {
+          memoryMs,
+          orchestratorMs,
+          ragRetrievalMs: 0,
+          llmGenerationMs: 0,
+          totalMs: durationMs,
+        },
         disclaimer: EDUCATIONAL_DISCLAIMER,
         orchestratorReasoning: classification.reasoning,
         isLiveLLM: false,
@@ -216,7 +237,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         now
       );
 
-      const durationMs = Math.max(1, this.clockPort.now().getTime() - startedAt);
+      const durationMs = Math.max(1, Math.round(performance.now() - totalStartPerf));
       await this.telemetryPort.logInteraction({
         requestId: input.context.requestId,
         sessionId: input.context.sessionId,
@@ -240,6 +261,13 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         providerUsed: input.context.providerConfig.provider,
         modelUsed: defaultModel,
         durationMs,
+        timings: {
+          memoryMs,
+          orchestratorMs,
+          ragRetrievalMs: 0,
+          llmGenerationMs: 0,
+          totalMs: durationMs,
+        },
         disclaimer: EDUCATIONAL_DISCLAIMER,
         orchestratorReasoning: classification.reasoning,
         isLiveLLM: false,
@@ -258,6 +286,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
       history,
     });
 
+    const saveMemoryStart = performance.now();
     const updatedThread = await this.memoryPort.appendMessages(
       input.context.sessionId,
       activeThread?.threadId ?? null,
@@ -280,8 +309,9 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
       ],
       now
     );
+    const saveMemoryMs = Math.round(performance.now() - saveMemoryStart);
 
-    const durationMs = Math.max(1, this.clockPort.now().getTime() - startedAt);
+    const durationMs = Math.max(1, Math.round(performance.now() - totalStartPerf));
 
     await this.telemetryPort.logInteraction({
       requestId: input.context.requestId,
@@ -306,6 +336,13 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
       providerUsed: executionOutput.providerUsed,
       modelUsed: executionOutput.modelUsed,
       durationMs,
+      timings: {
+        memoryMs: memoryMs + saveMemoryMs,
+        orchestratorMs,
+        ragRetrievalMs: executionOutput.ragRetrievalMs,
+        llmGenerationMs: executionOutput.llmGenerationMs,
+        totalMs: durationMs,
+      },
       disclaimer: EDUCATIONAL_DISCLAIMER,
       orchestratorReasoning: classification.reasoning,
       isLiveLLM: executionOutput.isLiveLLM ?? false,

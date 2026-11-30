@@ -398,6 +398,89 @@ body {
   margin-top: 0.4rem;
 }
 
+.timings-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  padding: 0.45rem 0.65rem;
+  background: rgba(14, 22, 41, 0.65);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.timing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(30, 58, 138, 0.3);
+  color: #cbd5e1;
+}
+
+.thinking-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.thinking-icon-wrap {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.thinking-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid rgba(59, 130, 246, 0.2);
+  border-top-color: #38bdf8;
+  border-right-color: #8b5cf6;
+  animation: superagente-spin 0.9s linear infinite;
+}
+
+.thinking-core {
+  font-size: 1.05rem;
+  animation: superagente-pulse 1.3s ease-in-out infinite;
+}
+
+.thinking-step {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+
+.thinking-step-active {
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+@keyframes superagente-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes superagente-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
 .input-bar {
   display: flex;
   gap: 0.6rem;

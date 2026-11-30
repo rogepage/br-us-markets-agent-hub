@@ -35,6 +35,7 @@ export class BrazilMarketStrategy implements MarketSpecialistStrategy {
       input.question,
       input.history
     );
+    const ragStart = performance.now();
     const chunks = await this.retriever.retrieve({
       queryText: contextualQuery,
       allowedMarkets: this.allowedMarkets,
@@ -42,6 +43,7 @@ export class BrazilMarketStrategy implements MarketSpecialistStrategy {
       minScore: 0.12,
       providerConfig: input.context.providerConfig,
     });
+    const ragRetrievalMs = Math.max(1, Math.round(performance.now() - ragStart));
 
     const citations = toCitations(chunks);
     const ragContext = formatKnowledgeContextForPrompt(chunks);
@@ -52,12 +54,14 @@ export class BrazilMarketStrategy implements MarketSpecialistStrategy {
       question: input.question,
     });
 
+    const llmStart = performance.now();
     const llmResponse = await llmProvider.generateText({
       systemPrompt: BRAZIL_SPECIALIST_SYSTEM_PROMPT,
       userPrompt,
       history: input.history,
       providerConfig: input.context.providerConfig,
     });
+    const llmGenerationMs = Math.max(1, Math.round(performance.now() - llmStart));
 
     return {
       answer: llmResponse.content,
@@ -66,6 +70,8 @@ export class BrazilMarketStrategy implements MarketSpecialistStrategy {
       providerUsed: llmResponse.providerUsed,
       modelUsed: llmResponse.modelUsed,
       isLiveLLM: llmResponse.isLiveLLM,
+      ragRetrievalMs,
+      llmGenerationMs,
     };
   }
 }
