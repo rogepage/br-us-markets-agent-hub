@@ -44,6 +44,7 @@ export interface CreateContainerOverrides {
   readonly llmStrategyFactory?: LLMProviderStrategyFactoryPort;
   readonly knowledgeItems?: readonly KnowledgeItem[];
   readonly sessionTtlMinutes?: number;
+  readonly enableResponseReview?: boolean;
 }
 
 /**
@@ -92,10 +93,13 @@ export function createSuperAgenteContainer(
     crossStrategy,
   ];
 
-  const feedbackUseCase = new SubmitFeedbackUseCase(memoryPort);
+  const feedbackUseCase = new SubmitFeedbackUseCase(memoryPort, telemetryPort);
   const sessionTtlMinutes =
     overrides.sessionTtlMinutes ??
     (Number(process.env.SESSION_TTL_MINUTES) || 15);
+  const enableResponseReview =
+    overrides.enableResponseReview ??
+    process.env.ENABLE_RESPONSE_REVIEW === 'true';
 
   const chatUseCase = new ProcessChatMessageUseCase(
     marketOrchestrator,
@@ -104,7 +108,8 @@ export function createSuperAgenteContainer(
     feedbackUseCase,
     telemetryPort,
     clockPort,
-    sessionTtlMinutes
+    sessionTtlMinutes,
+    enableResponseReview
   );
 
   return Object.freeze({

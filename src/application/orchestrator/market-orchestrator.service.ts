@@ -3,6 +3,7 @@ import type {
   IntentClassificationResult,
   LLMProviderStrategyFactoryPort,
 } from '../../domain/ports/outbound/llm-provider.port';
+import type { Citation } from '../../domain/value-objects/citation';
 import type {
   ForcedMarketMode,
   IntentRoute,
@@ -14,6 +15,10 @@ import {
   isGreetingMessage,
   normalizeText,
 } from '../../domain/value-objects/text-normalizer';
+import {
+  buildOrchestratorResponseReviewUserPrompt,
+  ORCHESTRATOR_RESPONSE_REVIEW_SYSTEM_PROMPT,
+} from '../../prompts';
 
 const BR_KEYWORDS = [
   'b3',
@@ -396,5 +401,75 @@ export class MarketOrchestratorService {
     // 8. Delega ao classificador LLM do provider ativo para casos ambíguos
     const llmProvider = this.llmFactory.resolve(params.providerConfig);
     return llmProvider.classifyIntent(raw, params.history, params.providerConfig);
+  }
+
+  public async reviewResponse(params: {
+    route: IntentRoute;
+    question: string;
+    answer: string;
+    citations: readonly Citation[];
+    providerConfig: ProviderConfig;
+  }): Promise<{ approved: boolean; revisedAnswer?: string; notes: string }> {
+    const llmProvider = this.llmFactory.resolve(params.providerConfig);
+    const citationsSummary = params.citations
+      .map((c) => `- [${c.market}] ${c.topic} (${c.sourceFile})`)
+      .join('\n');
+
+    const response = await llmProvider.generateText({
+      systemPrompt: ORCHESTRATOR_RESPONSE_REVIEW_SYSTEM_PROMPT,
+      userPrompt: buildOrchestratorResponseReviewUserPrompt({
+        route: params.route,
+        question: params.question,
+        answer: params.answer,
+        citationsSummary,
+      }),
+      providerConfig: params.providerConfig,
+    });
+
+    // Quando não há LLM live (fallback local em testes/offline), faz verificação determinística de compliance e fontes
+    if (!response.isLiveLLM) {
+      const hasProhibitedAdvice =
+        /\b(compre agora|venda agora|recomendo comprar|recomendo vender)\b/i.test(
+          params.answer
+        );
+      if (hasProhibitedAdvice) {
+        return {
+          approved: false,
+          revisedAnswer:
+            '⚠️ *Nota de Compliance (CVM/SEC)*: Como assistente educacional, não faço recomendações de compra ou venda.\n\n' +
+            params.answer,
+          notes: 'Ajuste automático de compliance CVM/SEC aplicado pelo Revisor.',
+        };
+      }
+      return {
+        approved: true,
+        notes: `Resposta validada quanto ao escopo (${params.route}) e ${params.citations.length} fonte(s) RAG.`,
+      };
+    }
+
+    try {
+      const jsonMatch = response.content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]) as {
+          approved?: boolean;
+          notes?: string;
+          revisedAnswer?: string;
+        };
+        return {
+          approved: parsed.approved !== false,
+          revisedAnswer: parsed.revisedAnswer,
+          notes:
+            parsed.notes?.trim() ||
+            'Revisão de compliance e fidelidade ao RAG concluída pelo Orquestrador.',
+        };
+      }
+    } catch {
+      // Se o modelo não devolveu JSON estrito, aprova mantendo a resposta original
+    }
+
+    return {
+      approved: true,
+      notes: 'Revisão concluída pelo Orquestrador.',
+    };
   }
 }

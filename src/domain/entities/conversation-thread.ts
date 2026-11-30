@@ -32,7 +32,14 @@ export interface StageTimings {
   readonly orchestratorMs: number;
   readonly ragRetrievalMs: number;
   readonly llmGenerationMs: number;
+  readonly orchestratorReviewMs?: number;
   readonly totalMs: number;
+}
+
+export interface OrchestratorReviewStatus {
+  readonly enabled: boolean;
+  readonly approved: boolean;
+  readonly notes: string;
 }
 
 export interface ChatReply {
@@ -49,5 +56,6 @@ export interface ChatReply {
   readonly timings?: StageTimings;
   readonly disclaimer: string;
   readonly orchestratorReasoning?: string;
+  readonly reviewStatus?: OrchestratorReviewStatus;
   readonly isLiveLLM?: boolean;
 }

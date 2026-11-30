@@ -36,7 +36,8 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
     private readonly feedbackUseCase: FeedbackUseCasePort,
     private readonly telemetryPort: TelemetryPort,
     private readonly clockPort: ClockPort,
-    private readonly sessionTtlMinutes = 15
+    private readonly sessionTtlMinutes = 15,
+    private readonly defaultEnableResponseReview = false
   ) {
     const map = new Map<IntentRoute, MarketSpecialistStrategy>();
     for (const strategy of strategies) {
@@ -286,6 +287,41 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
       history,
     });
 
+    const reviewEnabled =
+      input.enableResponseReview ?? this.defaultEnableResponseReview;
+    let finalAnswer = executionOutput.answer;
+    let orchestratorReviewMs = 0;
+    let reviewStatus: ChatReply['reviewStatus'] = {
+      enabled: false,
+      approved: true,
+      notes: 'Verificação de saída desativada (modo rápido).',
+    };
+
+    if (reviewEnabled) {
+      const reviewStartPerf = performance.now();
+      const reviewResult = await this.orchestrator.reviewResponse({
+        route: classification.route,
+        question: trimmedMessage,
+        answer: executionOutput.answer,
+        citations: executionOutput.citations,
+        providerConfig: input.context.providerConfig,
+      });
+      orchestratorReviewMs = Math.max(
+        1,
+        Math.round(performance.now() - reviewStartPerf)
+      );
+
+      if (!reviewResult.approved && reviewResult.revisedAnswer) {
+        finalAnswer = reviewResult.revisedAnswer;
+      }
+
+      reviewStatus = {
+        enabled: true,
+        approved: reviewResult.approved,
+        notes: reviewResult.notes,
+      };
+    }
+
     const saveMemoryStart = performance.now();
     const updatedThread = await this.memoryPort.appendMessages(
       input.context.sessionId,
@@ -300,7 +336,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         {
           id: `msg_a_${Date.now()}`,
           role: 'assistant',
-          content: executionOutput.answer,
+          content: finalAnswer,
           createdAt: now,
           route: classification.route,
           attendant: executionOutput.attendant,
@@ -329,7 +365,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
       requestId: input.context.requestId,
       sessionId: input.context.sessionId,
       threadId: updatedThread.threadId,
-      message: executionOutput.answer,
+      message: finalAnswer,
       route: classification.route,
       attendant: executionOutput.attendant,
       citations: executionOutput.citations,
@@ -341,10 +377,12 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         orchestratorMs,
         ragRetrievalMs: executionOutput.ragRetrievalMs,
         llmGenerationMs: executionOutput.llmGenerationMs,
+        orchestratorReviewMs,
         totalMs: durationMs,
       },
       disclaimer: EDUCATIONAL_DISCLAIMER,
       orchestratorReasoning: classification.reasoning,
+      reviewStatus,
       isLiveLLM: executionOutput.isLiveLLM ?? false,
     };
   }

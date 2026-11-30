@@ -20,7 +20,14 @@ interface StageTimings {
   orchestratorMs: number;
   ragRetrievalMs: number;
   llmGenerationMs: number;
+  orchestratorReviewMs?: number;
   totalMs: number;
+}
+
+interface OrchestratorReviewStatus {
+  enabled: boolean;
+  approved: boolean;
+  notes: string;
 }
 
 interface UIMessage {
@@ -28,6 +35,8 @@ interface UIMessage {
   role: 'user' | 'assistant';
   content: string;
   createdAt?: string;
+  threadId?: string;
+  questionSnippet?: string;
   route?: string;
   attendant?: string;
   citations?: Citation[];
@@ -37,7 +46,9 @@ interface UIMessage {
   timings?: StageTimings;
   disclaimer?: string;
   orchestratorReasoning?: string;
+  reviewStatus?: OrchestratorReviewStatus;
   isLiveLLM?: boolean;
+  feedbackGiven?: 'positivo' | 'negativo';
 }
 
 const PROVIDER_MODELS: Record<LLMProviderId, string[]> = {
@@ -252,6 +263,8 @@ export default function SuperAgentePage() {
   const [serverKeysConfigured, setServerKeysConfigured] = useState<
     Record<string, boolean>
   >({});
+  const [enableResponseReview, setEnableResponseReview] =
+    useState<boolean>(false);
   const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
   const [inputText, setInputText] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -265,7 +278,7 @@ export default function SuperAgentePage() {
       attendant: 'CROSS_MARKET_ORCHESTRATOR',
       route: 'GREETING_OR_FEEDBACK',
       content:
-        'Olá! Sou o **SuperAgente Financeiro (BR & US)**.\n\nConto com um **Orquestrador Multi-Agente** e especialistas dedicados ao **Mercado Financeiro Brasileiro (B3 🇧🇷)** e ao **Mercado Financeiro Americano (NYSE / NASDAQ / CME 🇺🇸)** fundamentados em **33 fontes RAG**.\n\nEscolha uma pergunta ao lado ou digite sua dúvida abaixo!',
+        'Olá! Sou o **SuperAgente Financeiro (BR & US)**.\n\nConto com um **Orquestrador Multi-Agente** e especialistas dedicados ao **Mercado Financeiro Brasileiro (B3 🇧🇷)** e ao **Mercado Financeiro Americano (NYSE / NASDAQ / CME 🇺🇸)** fundamentados em **41 fontes RAG**.\n\n💡 *Para encerrar a sessão/contexto atual e iniciar uma nova conversa do zero, é necessário avaliar a conversa enviando 👍 ou 👎.*\n\nEscolha uma pergunta ao lado ou digite sua dúvida abaixo!',
     },
   ]);
 
@@ -319,6 +332,9 @@ export default function SuperAgentePage() {
           setModel(parsed.model);
         }
         if (parsed.apiKey) setApiKey(parsed.apiKey);
+        if (typeof parsed.enableResponseReview === 'boolean') {
+          setEnableResponseReview(parsed.enableResponseReview);
+        }
       }
     } catch {
       // ignore localStorage read errors
@@ -337,11 +353,13 @@ export default function SuperAgentePage() {
   function saveByokSettings(
     nextProvider: LLMProviderId,
     nextModel: string,
-    nextKey: string
+    nextKey: string,
+    nextReview = enableResponseReview
   ) {
     setProvider(nextProvider);
     setModel(nextModel);
     setApiKey(nextKey);
+    setEnableResponseReview(nextReview);
     try {
       localStorage.setItem(
         'superagente_byok_config',
@@ -349,6 +367,7 @@ export default function SuperAgentePage() {
           provider: nextProvider,
           model: nextModel,
           apiKey: nextKey,
+          enableResponseReview: nextReview,
         })
       );
     } catch {
@@ -398,6 +417,7 @@ export default function SuperAgentePage() {
           sessionId,
           message: text,
           forcedMarket,
+          enableResponseReview,
           clientHistory: activeClientHistory,
           providerConfig: {
             provider,
@@ -429,6 +449,8 @@ export default function SuperAgentePage() {
         role: 'assistant',
         content: data.message,
         createdAt: new Date().toISOString(),
+        threadId: data.threadId,
+        questionSnippet: text.slice(0, 140),
         route: data.route,
         attendant: data.attendant,
         citations: data.citations || [],
@@ -438,6 +460,7 @@ export default function SuperAgentePage() {
         timings: data.timings,
         disclaimer: data.disclaimer,
         orchestratorReasoning: data.orchestratorReasoning,
+        reviewStatus: data.reviewStatus,
         isLiveLLM: data.isLiveLLM,
       };
 
@@ -465,7 +488,7 @@ export default function SuperAgentePage() {
     }
   }
 
-  async function handleFeedback(emoji: '👍' | '👎') {
+  async function handleFeedback(emoji: '👍' | '👎', targetMsg?: UIMessage) {
     try {
       const res = await fetch('/api/feedback', {
         method: 'POST',
@@ -473,9 +496,25 @@ export default function SuperAgentePage() {
         body: JSON.stringify({
           sessionId,
           feedback: emoji,
+          messageId: targetMsg?.id,
+          threadId: targetMsg?.threadId,
+          route: targetMsg?.route,
+          attendant: targetMsg?.attendant,
+          provider: targetMsg?.providerUsed,
+          model: targetMsg?.modelUsed,
+          questionSnippet: targetMsg?.questionSnippet,
         }),
       });
       const data = await res.json();
+      if (targetMsg) {
+        const chosen: 'positivo' | 'negativo' =
+          emoji === '👍' ? 'positivo' : 'negativo';
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === targetMsg.id ? { ...msg, feedbackGiven: chosen } : msg
+          )
+        );
+      }
       setThreadResetIndex(messages.length);
       setFeedbackStatus(data.replyMessage || 'Avaliação registrada!');
     } catch {
@@ -570,7 +609,7 @@ export default function SuperAgentePage() {
 
         <section className="chat-panel">
           <div className="market-selector-bar">
-            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
               {(
                 [
                   { id: 'AUTO', label: '🧭 Auto (Orquestrador)' },
@@ -588,11 +627,24 @@ export default function SuperAgentePage() {
                   {mode.label}
                 </button>
               ))}
+              <button
+                type="button"
+                className={`btn ${enableResponseReview ? 'btn-active' : ''}`}
+                title="Ativa ou desativa a verificação da resposta do agente pelo Orquestrador (Compliance CVM/SEC e Fidelidade ao RAG)"
+                onClick={() =>
+                  saveByokSettings(provider, model, apiKey, !enableResponseReview)
+                }
+              >
+                🛡️ Revisão Orquestrador: {enableResponseReview ? 'ON' : 'OFF'}
+              </button>
             </div>
 
             <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                Avaliar:
+              <span
+                style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}
+                title="Para encerrar a sessão/contexto atual, avalie a conversa"
+              >
+                Encerrar sessão/contexto (avalie):
               </span>
               <button
                 type="button"
@@ -682,6 +734,16 @@ export default function SuperAgentePage() {
                     <div className="orchestrator-trace">
                       <strong>🧭 Raciocínio do Orquestrador:</strong>{' '}
                       {m.orchestratorReasoning}
+                      {m.reviewStatus?.enabled && (
+                        <div style={{ marginTop: '0.35rem', color: '#86efac' }}>
+                          <strong>
+                            {m.reviewStatus.approved
+                              ? '🛡️ Verificação de Saída (Aprovada):'
+                              : '🛡️ Verificação de Saída (Ajustada):'}
+                          </strong>{' '}
+                          {m.reviewStatus.notes}
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -730,8 +792,54 @@ export default function SuperAgentePage() {
                         🧠 <strong>IA ({m.providerUsed}):</strong>{' '}
                         {m.timings.llmGenerationMs}ms
                       </span>
+                      {typeof m.timings.orchestratorReviewMs === 'number' &&
+                        m.timings.orchestratorReviewMs > 0 && (
+                          <span className="timing-pill">
+                            🛡️ <strong>Revisão:</strong>{' '}
+                            {m.timings.orchestratorReviewMs}ms
+                          </span>
+                        )}
                     </div>
                   )}
+
+                  {m.id !== 'welcome_1' &&
+                    m.attendant !== 'SYSTEM_FEEDBACK_HANDLER' && (
+                      <div className="feedback-row">
+                        <span>
+                          {m.feedbackGiven
+                            ? `Sessão/contexto encerrado! Avaliação registrada (${
+                                m.feedbackGiven === 'positivo' ? '👍 Positiva' : '👎 Negativa'
+                              }).`
+                            : 'Esta resposta foi útil? Para encerrar a sessão/contexto, avalie a conversa:'}
+                        </span>
+                        <div style={{ display: 'flex', gap: '0.4rem' }}>
+                          <button
+                            type="button"
+                            className={`feedback-btn ${
+                              m.feedbackGiven === 'positivo'
+                                ? 'feedback-btn-selected-pos'
+                                : ''
+                            }`}
+                            disabled={Boolean(m.feedbackGiven)}
+                            onClick={() => handleFeedback('👍', m)}
+                          >
+                            👍 Útil
+                          </button>
+                          <button
+                            type="button"
+                            className={`feedback-btn ${
+                              m.feedbackGiven === 'negativo'
+                                ? 'feedback-btn-selected-neg'
+                                : ''
+                            }`}
+                            disabled={Boolean(m.feedbackGiven)}
+                            onClick={() => handleFeedback('👎', m)}
+                          >
+                            👎 Melhorar
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                   {m.disclaimer && (
                     <div
@@ -820,9 +928,37 @@ export default function SuperAgentePage() {
       </div>
 
       {showSettingsModal && (
-        <div className="modal-backdrop">
-          <div className="modal-card">
-            <h3>🔑 Configurar Motor de IA (Gemini Gratuito / BYOK)</h3>
+        <div
+          className="modal-backdrop"
+          onClick={() => setShowSettingsModal(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setShowSettingsModal(false);
+          }}
+        >
+          <div
+            className="modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.75rem',
+              }}
+            >
+              <h3>🔑 Configurar Motor de IA (Gemini Gratuito / BYOK)</h3>
+              <button
+                type="button"
+                className="btn"
+                aria-label="Fechar modal"
+                title="Fechar"
+                onClick={() => setShowSettingsModal(false)}
+                style={{ padding: '0.25rem 0.6rem', lineHeight: 1.2 }}
+              >
+                ✕
+              </button>
+            </div>
             <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
               Para que o <strong>Orquestrador</strong> e os{' '}
               <strong>Agentes Especialistas (Brasil e EUA)</strong> analisem sua
@@ -879,34 +1015,69 @@ export default function SuperAgentePage() {
               </span>
             </div>
 
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.55rem',
+                fontSize: '0.84rem',
+                cursor: 'pointer',
+                background: 'var(--bg-input)',
+                padding: '0.6rem 0.75rem',
+                borderRadius: '8px',
+                border: '1px solid var(--border-color)',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={enableResponseReview}
+                onChange={(e) => setEnableResponseReview(e.target.checked)}
+              />
+              <span>
+                <strong>🛡️ Ativar Revisão do Orquestrador na Resposta</strong>{' '}
+                (verifica compliance CVM/SEC e fidelidade ao RAG antes de responder)
+              </span>
+            </label>
+
             <div
               style={{
                 display: 'flex',
-                justifyContent: 'flex-end',
+                justifyContent: 'space-between',
+                alignItems: 'center',
                 gap: '0.5rem',
                 marginTop: '0.5rem',
+                flexWrap: 'wrap',
               }}
             >
               <button
                 type="button"
                 className="btn"
-                onClick={() => {
-                  saveByokSettings('gemini', 'gemini-3-flash-preview', '');
-                  setShowSettingsModal(false);
-                }}
+                onClick={() => setShowSettingsModal(false)}
               >
-                Limpar Chave Local
+                Fechar
               </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  saveByokSettings(provider, model, apiKey);
-                  setShowSettingsModal(false);
-                }}
-              >
-                Salvar e Ativar IA
-              </button>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    saveByokSettings('gemini', 'gemini-3.1-flash-lite', '');
+                    setShowSettingsModal(false);
+                  }}
+                >
+                  Limpar Chave Local
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    saveByokSettings(provider, model, apiKey);
+                    setShowSettingsModal(false);
+                  }}
+                >
+                  Salvar e Ativar IA
+                </button>
+              </div>
             </div>
           </div>
         </div>

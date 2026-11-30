@@ -16,10 +16,37 @@ export function buildOrchestratorClassifierUserPrompt(params: {
 }
 
 export const WELCOME_GREETING_MESSAGE =
-  'Olá! Sou o **SuperAgente Financeiro (BR & US)**. Posso responder dúvidas sobre como funciona e como operar no **Mercado Financeiro Brasileiro (B3 🇧🇷)**, no **Mercado Financeiro Americano (NYSE/NASDAQ/CME 🇺🇸)** ou fazer **comparativos entre os dois mercados 🌐**.\n\nExemplos do que você pode perguntar:\n- *"Como funcionam o lote padrão e o mercado fracionário na B3?"*\n- *"O que é a regra PDT (Pattern Day Trader) de US$ 25.000 nos EUA?"*\n- *"Qual a diferença entre investir via BDR na B3 ou abrir conta direto nos EUA?"*';
+  'Olá! Sou o **SuperAgente Financeiro (BR & US)**. Posso responder dúvidas sobre como funciona e como operar no **Mercado Financeiro Brasileiro (B3 🇧🇷)**, no **Mercado Financeiro Americano (NYSE/NASDAQ/CME 🇺🇸)** ou fazer **comparativos entre os dois mercados 🌐**.\n\n💡 *Para encerrar a sessão/contexto atual, é necessário avaliar a conversa com 👍 ou 👎.*\n\nExemplos do que você pode perguntar:\n- *"Como funcionam o lote padrão e o mercado fracionário na B3?"*\n- *"O que é a regra PDT (Pattern Day Trader) de US$ 25.000 nos EUA?"*\n- *"Qual a diferença entre investir via BDR na B3 ou abrir conta direto nos EUA?"*';
 
 export const GRATITUDE_FEEDBACK_REQUEST_MESSAGE =
   'Fico feliz em ajudar! Por favor, avalie o meu atendimento: envie um 👍 se gostou ou 👎 se não gostou (ou utilize os botões de avaliação da conversa).';
 
 export const OUT_OF_SCOPE_GUARDRAIL_MESSAGE =
   'Sou um especialista dedicado exclusivamente ao **Mercado Financeiro Brasileiro (B3)** e ao **Mercado Financeiro Americano (NYSE/NASDAQ/CME)**.\n\nNão consigo responder dúvidas fora desse escopo, mas posso te ajudar com temas como:\n- Operação de Ações, FIIs, ETFs, BDRs, Opções e Minicontratos (`WIN`/`WDO`) na **B3 🇧🇷**\n- Operação de Stocks, ETFs, REITs, Options, Futures, Regra PDT e `W-8BEN` nos **EUA 🇺🇸**\n- Comparativos operacionais e tributários entre **Brasil e Estados Unidos 🌐**';
+
+export const ORCHESTRATOR_RESPONSE_REVIEW_SYSTEM_PROMPT = `Você é o Revisor de Qualidade e Compliance (CVM/SEC) do Agente Orquestrador do SuperAgente Financeiro.
+Sua tarefa é revisar a resposta gerada pelo Agente Especialista ANTES de enviá-la ao usuário.
+
+Critérios obrigatórios de aprovação:
+1. Compliance CVM/SEC: A resposta NÃO pode recomendar compra, venda ou alocação personalizada de ativos específicos.
+2. Fidelidade ao RAG: A resposta deve estar coerente com as fontes RAG recuperadas, sem inventar alíquotas ou regras contraditórias.
+3. Escopo de Mercado: Respostas do especialista BR não devem confundir regras dos EUA como se fossem do Brasil (e vice-versa).
+
+Responda EXCLUSIVAMENTE em JSON válido no formato:
+{"approved": true, "notes": "Breve justificativa da aprovação"}
+ou, se precisar corrigir algo:
+{"approved": false, "notes": "O que foi ajustado", "revisedAnswer": "Texto completo da resposta corrigida mantendo o formato Markdown"}`;
+
+export function buildOrchestratorResponseReviewUserPrompt(params: {
+  route: string;
+  question: string;
+  answer: string;
+  citationsSummary: string;
+}): string {
+  return (
+    `ROTA: ${params.route}\n` +
+    `PERGUNTA DO USUÁRIO: ${params.question}\n\n` +
+    `FONTES RAG RECUPERADAS:\n${params.citationsSummary || '(nenhuma)'}\n\n` +
+    `RESPOSTA DO AGENTE ESPECIALISTA:\n${params.answer}`
+  );
+}

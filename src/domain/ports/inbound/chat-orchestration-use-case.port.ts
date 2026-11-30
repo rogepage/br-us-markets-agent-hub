@@ -10,6 +10,7 @@ export interface ChatOrchestrationInput {
   readonly messageText: string;
   readonly forcedMarket?: ForcedMarketMode;
   readonly clientHistory?: readonly ChatMessage[];
+  readonly enableResponseReview?: boolean;
 }
 
 export interface ChatOrchestrationUseCasePort {

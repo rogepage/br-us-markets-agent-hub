@@ -1,6 +1,10 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { describe, expect, it } from 'vitest';
 import { createRequestContext } from '../../src/domain/value-objects/request-context';
 import { FixedClockAdapter } from '../../src/infrastructure/adapters/clock/system-clock.adapter';
+import { StructuredLoggerTelemetryAdapter } from '../../src/infrastructure/adapters/telemetry/structured-logger-telemetry.adapter';
 import { createSuperAgenteContainer } from '../../src/infrastructure/di/container';
 
 describe('ChatOrchestrationUseCase — End-to-End Multi-Agent RAG, Memory TTL & Feedback', () => {
@@ -95,7 +99,7 @@ describe('ChatOrchestrationUseCase — End-to-End Multi-Agent RAG, Memory TTL & 
     });
 
     expect(feedbackReply.attendant).toBe('SYSTEM_FEEDBACK_HANDLER');
-    expect(feedbackReply.message).toContain('Agradecemos sua avaliação');
+    expect(feedbackReply.message).toContain('Sua avaliação positiva foi registrada');
 
     // Nova pergunta na mesma sessão deve criar um novo threadId pois a memória ativa foi encerrada
     clock.advanceMinutes(1);
@@ -200,5 +204,75 @@ describe('ChatOrchestrationUseCase — End-to-End Multi-Agent RAG, Memory TTL & 
     expect(turn2AfterColdStart.route).toBe('US_MARKET');
     expect(turn2AfterColdStart.attendant).toBe('US_MARKET_AGENT');
     expect(turn2AfterColdStart.message).toContain('30%');
+  });
+
+  it('persists feedbacks to JSONL via TelemetryPort, survives cold starts, and aggregates metrics', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'superagente-fb-'));
+    const jsonlPath = path.join(tmpDir, 'feedbacks.jsonl');
+
+    try {
+      const telemetry1 = new StructuredLoggerTelemetryAdapter(jsonlPath);
+      const container1 = createSuperAgenteContainer({ telemetryPort: telemetry1 });
+
+      // Simula feedback de resposta específica mesmo após cold start (memória RAM vazia)
+      const fb1 = await container1.feedbackUseCase.execute({
+        context: createRequestContext({ sessionId: 'sess_fb_cold_1' }),
+        feedbackTextOrEmoji: '👍',
+        messageId: 'req_br_1',
+        threadId: 'thr_br_1',
+        route: 'BR_MARKET',
+        attendant: 'BR_MARKET_AGENT',
+        questionSnippet: 'Como operar no mercado fracionário da B3?',
+      });
+      expect(fb1.accepted).toBe(true);
+      expect(fb1.feedbackType).toBe('positivo');
+
+      const fb2 = await container1.feedbackUseCase.execute({
+        context: createRequestContext({ sessionId: 'sess_fb_cold_2' }),
+        feedbackTextOrEmoji: '👎🏽',
+        messageId: 'req_us_1',
+        threadId: 'thr_us_1',
+        route: 'US_MARKET',
+        attendant: 'US_MARKET_AGENT',
+        questionSnippet: 'Como funciona a regra PDT?',
+      });
+      expect(fb2.accepted).toBe(true);
+      expect(fb2.feedbackType).toBe('negativo');
+
+      // Cria uma nova instância do adapter simulando reinício do servidor / container
+      const telemetryReloaded = new StructuredLoggerTelemetryAdapter(jsonlPath);
+      const metrics = await telemetryReloaded.getFeedbackMetrics();
+
+      expect(metrics.total).toBe(2);
+      expect(metrics.positivo).toBe(1);
+      expect(metrics.negativo).toBe(1);
+      expect(metrics.satisfactionRatePercent).toBe(50);
+      expect(metrics.byAttendant.BR_MARKET_AGENT.positivo).toBe(1);
+      expect(metrics.byAttendant.US_MARKET_AGENT.negativo).toBe(1);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('toggles Orchestrator response review ON and OFF via configuration', async () => {
+    const container = createSuperAgenteContainer({ enableResponseReview: false });
+
+    // 1. Desativado por padrão (modo rápido)
+    const fastReply = await container.chatUseCase.execute({
+      context: createRequestContext({ sessionId: 'sess_review_off' }),
+      messageText: 'Como funciona o lote fracionário na B3?',
+    });
+    expect(fastReply.reviewStatus?.enabled).toBe(false);
+    expect(fastReply.timings?.orchestratorReviewMs).toBe(0);
+
+    // 2. Ativado por requisição (enableResponseReview: true)
+    const reviewedReply = await container.chatUseCase.execute({
+      context: createRequestContext({ sessionId: 'sess_review_on' }),
+      messageText: 'Como funciona a regra PDT na NYSE?',
+      enableResponseReview: true,
+    });
+    expect(reviewedReply.reviewStatus?.enabled).toBe(true);
+    expect(reviewedReply.reviewStatus?.approved).toBe(true);
+    expect(reviewedReply.timings?.orchestratorReviewMs).toBeGreaterThanOrEqual(1);
   });
 });
