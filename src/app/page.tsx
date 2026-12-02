@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { UI_TRANSLATIONS } from '../i18n/translations';
 
+type SupportedLocale = 'pt-BR' | 'en-US' | 'es-ES';
 type ForcedMarketMode = 'AUTO' | 'BR' | 'US' | 'CROSS';
 type LLMProviderId = 'gemini' | 'openai' | 'anthropic' | 'groq' | 'openrouter';
 
@@ -256,6 +258,7 @@ function FormattedMarkdown({ content }: { content: string }) {
 
 export default function SuperAgentePage() {
   const [sessionId, setSessionId] = useState<string>('sess_init');
+  const [locale, setLocale] = useState<SupportedLocale>('pt-BR');
   const [forcedMarket, setForcedMarket] = useState<ForcedMarketMode>('AUTO');
   const [provider, setProvider] = useState<LLMProviderId>('gemini');
   const [model, setModel] = useState<string>('gemini-3.1-flash-lite');
@@ -271,14 +274,15 @@ export default function SuperAgentePage() {
   const [thinkingStep, setThinkingStep] = useState<number>(0);
   const [feedbackStatus, setFeedbackStatus] = useState<string | null>(null);
   const [threadResetIndex, setThreadResetIndex] = useState<number>(1);
+  const t = UI_TRANSLATIONS[locale];
+
   const [messages, setMessages] = useState<UIMessage[]>([
     {
       id: 'welcome_1',
       role: 'assistant',
       attendant: 'CROSS_MARKET_ORCHESTRATOR',
       route: 'GREETING_OR_FEEDBACK',
-      content:
-        'Olá! Sou o **SuperAgente Financeiro (BR & US)**.\n\nConto com um **Orquestrador Multi-Agente** e especialistas dedicados ao **Mercado Financeiro Brasileiro (B3 🇧🇷)** e ao **Mercado Financeiro Americano (NYSE / NASDAQ / CME 🇺🇸)** fundamentados em **41 fontes RAG**.\n\n💡 *Para encerrar a sessão/contexto atual e iniciar uma nova conversa do zero, é necessário avaliar a conversa enviando 👍 ou 👎.*\n\nEscolha uma pergunta ao lado ou digite sua dúvida abaixo!',
+      content: UI_TRANSLATIONS['pt-BR'].welcomeMessage,
     },
   ]);
 
@@ -335,6 +339,20 @@ export default function SuperAgentePage() {
         if (typeof parsed.enableResponseReview === 'boolean') {
           setEnableResponseReview(parsed.enableResponseReview);
         }
+        if (
+          parsed.locale === 'pt-BR' ||
+          parsed.locale === 'en-US' ||
+          parsed.locale === 'es-ES'
+        ) {
+          setLocale(parsed.locale);
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === 'welcome_1'
+                ? { ...m, content: UI_TRANSLATIONS[parsed.locale as SupportedLocale].welcomeMessage }
+                : m
+            )
+          );
+        }
       }
     } catch {
       // ignore localStorage read errors
@@ -354,12 +372,14 @@ export default function SuperAgentePage() {
     nextProvider: LLMProviderId,
     nextModel: string,
     nextKey: string,
-    nextReview = enableResponseReview
+    nextReview = enableResponseReview,
+    nextLocale = locale
   ) {
     setProvider(nextProvider);
     setModel(nextModel);
     setApiKey(nextKey);
     setEnableResponseReview(nextReview);
+    setLocale(nextLocale);
     try {
       localStorage.setItem(
         'superagente_byok_config',
@@ -368,11 +388,23 @@ export default function SuperAgentePage() {
           model: nextModel,
           apiKey: nextKey,
           enableResponseReview: nextReview,
+          locale: nextLocale,
         })
       );
     } catch {
       // ignore localStorage write errors
     }
+  }
+
+  function changeLocale(nextLocale: SupportedLocale) {
+    saveByokSettings(provider, model, apiKey, enableResponseReview, nextLocale);
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === 'welcome_1'
+          ? { ...m, content: UI_TRANSLATIONS[nextLocale].welcomeMessage }
+          : m
+      )
+    );
   }
 
   const isCurrentProviderKeyReady =
@@ -416,6 +448,7 @@ export default function SuperAgentePage() {
         body: JSON.stringify({
           sessionId,
           message: text,
+          locale,
           forcedMarket,
           enableResponseReview,
           clientHistory: activeClientHistory,
@@ -545,22 +578,39 @@ export default function SuperAgentePage() {
     <div className="app-shell">
       <header className="top-header">
         <div className="brand-title">
-          <h1>SuperAgente Financeiro — Mercados Brasil 🇧🇷 & EUA 🇺🇸</h1>
-          <p>
-            Ports & Adapters (Hexagonal) • Strategy Pattern • Dependency Injection •
-            RAG Multi-Agente
-          </p>
+          <h1>{t.title}</h1>
+          <p>{t.subtitle}</p>
         </div>
 
         <div className="header-controls">
+          <div style={{ display: 'flex', gap: '0.25rem' }} aria-label="Idioma">
+            {(
+              [
+                { id: 'pt-BR', label: '🇧🇷 PT' },
+                { id: 'en-US', label: '🇺🇸 EN' },
+                { id: 'es-ES', label: '🇪🇸 ES' },
+              ] as const
+            ).map((lang) => (
+              <button
+                key={lang.id}
+                type="button"
+                className={`btn ${locale === lang.id ? 'btn-active' : ''}`}
+                style={{ padding: '0.35rem 0.55rem', fontSize: '0.78rem' }}
+                onClick={() => changeLocale(lang.id)}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
+
           <span
             className={`badge ${
               isCurrentProviderKeyReady ? 'badge-live' : 'badge-warn'
             }`}
           >
             {isCurrentProviderKeyReady
-              ? `⚡ IA Generativa Ativa: ${provider.toUpperCase()} (${model})`
-              : `⚠️ Sem API Key (${provider.toUpperCase()}) — Modo Base RAG Local`}
+              ? `⚡ ${t.liveAiActive}: ${provider.toUpperCase()} (${model})`
+              : `⚠️ ${t.noApiKeyBadge} (${provider.toUpperCase()})`}
           </span>
           <button
             type="button"
@@ -569,32 +619,26 @@ export default function SuperAgentePage() {
             }`}
             onClick={() => setShowSettingsModal(true)}
           >
-            🔑 Configurar Chave de IA (Gemini / OpenAI / Claude)
+            {t.configureAiBtn}
           </button>
         </div>
       </header>
 
       <div className="main-grid">
         <aside className="sidebar">
-          <h2>Especialistas Ativos</h2>
+          <h2>{t.activeSpecialistsTitle}</h2>
           <div className="agent-card">
-            <strong>🇧🇷 BrazilMarketAgent (16 Fontes B3)</strong>
-            <span>
-              Ações, FIIs, ETFs, BDRs, WIN/WDO, RLP, BTC, Circuit Breaker, Tesouro
-              Direto, FGC e IR/DARF.
-            </span>
+            <strong>{t.brAgentTitle}</strong>
+            <span>{t.brAgentDesc}</span>
           </div>
           <div className="agent-card">
-            <strong>🇺🇸 USMarketAgent (12 Fontes EUA)</strong>
-            <span>
-              Stocks, ETFs, REITs, Fractional Shares, PDT Rule (US$ 25k), Reg T,
-              T+1, Options, FOMC/Payroll, W-8BEN e UCITS.
-            </span>
+            <strong>{t.usAgentTitle}</strong>
+            <span>{t.usAgentDesc}</span>
           </div>
 
-          <h2>Perguntas Rápidas (Clique para testar)</h2>
+          <h2>{t.quickPromptsTitle}</h2>
           <div className="sample-list">
-            {QUICK_PROMPTS.map((item, idx) => (
+            {t.quickPrompts.map((item, idx) => (
               <button
                 key={idx}
                 type="button"
@@ -612,10 +656,10 @@ export default function SuperAgentePage() {
             <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
               {(
                 [
-                  { id: 'AUTO', label: '🧭 Auto (Orquestrador)' },
-                  { id: 'BR', label: '🇧🇷 Só Mercado Brasil (B3)' },
-                  { id: 'US', label: '🇺🇸 Só Mercado EUA (NYSE/NASDAQ)' },
-                  { id: 'CROSS', label: '🌐 Comparativo BR vs. US' },
+                  { id: 'AUTO', label: t.modeAuto },
+                  { id: 'BR', label: t.modeBr },
+                  { id: 'US', label: t.modeUs },
+                  { id: 'CROSS', label: t.modeCross },
                 ] as const
               ).map((mode) => (
                 <button
@@ -630,21 +674,20 @@ export default function SuperAgentePage() {
               <button
                 type="button"
                 className={`btn ${enableResponseReview ? 'btn-active' : ''}`}
-                title="Ativa ou desativa a verificação da resposta do agente pelo Orquestrador (Compliance CVM/SEC e Fidelidade ao RAG)"
+                title="Compliance CVM/SEC + RAG"
                 onClick={() =>
                   saveByokSettings(provider, model, apiKey, !enableResponseReview)
                 }
               >
-                🛡️ Revisão Orquestrador: {enableResponseReview ? 'ON' : 'OFF'}
+                {t.reviewToggle}: {enableResponseReview ? 'ON' : 'OFF'}
               </button>
             </div>
 
             <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
               <span
                 style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}
-                title="Para encerrar a sessão/contexto atual, avalie a conversa"
               >
-                Encerrar sessão/contexto (avalie):
+                {t.closeSessionHint}
               </span>
               <button
                 type="button"
@@ -732,14 +775,14 @@ export default function SuperAgentePage() {
 
                   {m.orchestratorReasoning && (
                     <div className="orchestrator-trace">
-                      <strong>🧭 Raciocínio do Orquestrador:</strong>{' '}
+                      <strong>{t.orchestratorReasoningLabel}</strong>{' '}
                       {m.orchestratorReasoning}
                       {m.reviewStatus?.enabled && (
                         <div style={{ marginTop: '0.35rem', color: '#86efac' }}>
                           <strong>
                             {m.reviewStatus.approved
-                              ? '🛡️ Verificação de Saída (Aprovada):'
-                              : '🛡️ Verificação de Saída (Ajustada):'}
+                              ? t.reviewApprovedLabel
+                              : t.reviewAdjustedLabel}
                           </strong>{' '}
                           {m.reviewStatus.notes}
                         </div>
@@ -752,7 +795,7 @@ export default function SuperAgentePage() {
                   {m.citations && m.citations.length > 0 && (
                     <div className="citations-box">
                       <strong>
-                        📚 Fontes RAG Recuperadas e Analisadas ({m.citations.length}):
+                        {t.ragSourcesLabel} ({m.citations.length}):
                       </strong>
                       {m.citations.map((c) => (
                         <div key={c.id} className="citation-item">
@@ -762,11 +805,11 @@ export default function SuperAgentePage() {
                             </strong>{' '}
                             —{' '}
                             <span style={{ color: '#34d399' }}>
-                              Relevância: {(c.score * 100).toFixed(0)}%
+                              {t.relevanceLabel}: {(c.score * 100).toFixed(0)}%
                             </span>
                           </div>
                           <div style={{ color: 'var(--text-secondary)' }}>
-                            Fonte: <code>{c.sourceFile}</code> • ID:{' '}
+                            {t.sourceLabel}: <code>{c.sourceFile}</code> • ID:{' '}
                             <code>{c.id}</code>
                           </div>
                         </div>
@@ -777,25 +820,26 @@ export default function SuperAgentePage() {
                   {m.timings && (
                     <div className="timings-bar">
                       <span className="timing-pill">
-                        ⏱️ <strong>Total:</strong> {m.timings.totalMs}ms
+                        ⏱️ <strong>{t.timingsTotal}:</strong> {m.timings.totalMs}ms
                       </span>
                       <span className="timing-pill">
-                        💾 <strong>Memória:</strong> {m.timings.memoryMs}ms
+                        💾 <strong>{t.timingsMemory}:</strong> {m.timings.memoryMs}ms
                       </span>
                       <span className="timing-pill">
-                        🧭 <strong>Orquestrador:</strong> {m.timings.orchestratorMs}ms
+                        🧭 <strong>{t.timingsOrchestrator}:</strong>{' '}
+                        {m.timings.orchestratorMs}ms
                       </span>
                       <span className="timing-pill">
-                        🔎 <strong>Busca RAG:</strong> {m.timings.ragRetrievalMs}ms
+                        🔎 <strong>{t.timingsRag}:</strong> {m.timings.ragRetrievalMs}ms
                       </span>
                       <span className="timing-pill">
-                        🧠 <strong>IA ({m.providerUsed}):</strong>{' '}
+                        🧠 <strong>{t.timingsAi} ({m.providerUsed}):</strong>{' '}
                         {m.timings.llmGenerationMs}ms
                       </span>
                       {typeof m.timings.orchestratorReviewMs === 'number' &&
                         m.timings.orchestratorReviewMs > 0 && (
                           <span className="timing-pill">
-                            🛡️ <strong>Revisão:</strong>{' '}
+                            🛡️ <strong>{t.timingsReview}:</strong>{' '}
                             {m.timings.orchestratorReviewMs}ms
                           </span>
                         )}
@@ -807,10 +851,10 @@ export default function SuperAgentePage() {
                       <div className="feedback-row">
                         <span>
                           {m.feedbackGiven
-                            ? `Sessão/contexto encerrado! Avaliação registrada (${
-                                m.feedbackGiven === 'positivo' ? '👍 Positiva' : '👎 Negativa'
+                            ? `${t.feedbackDonePrefix} (${
+                                m.feedbackGiven === 'positivo' ? '👍' : '👎'
                               }).`
-                            : 'Esta resposta foi útil? Para encerrar a sessão/contexto, avalie a conversa:'}
+                            : t.feedbackAskSession}
                         </span>
                         <div style={{ display: 'flex', gap: '0.4rem' }}>
                           <button
@@ -823,7 +867,7 @@ export default function SuperAgentePage() {
                             disabled={Boolean(m.feedbackGiven)}
                             onClick={() => handleFeedback('👍', m)}
                           >
-                            👍 Útil
+                            {t.feedbackPositiveBtn}
                           </button>
                           <button
                             type="button"
@@ -835,7 +879,7 @@ export default function SuperAgentePage() {
                             disabled={Boolean(m.feedbackGiven)}
                             onClick={() => handleFeedback('👎', m)}
                           >
-                            👎 Melhorar
+                            {t.feedbackNegativeBtn}
                           </button>
                         </div>
                       </div>
@@ -868,31 +912,31 @@ export default function SuperAgentePage() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                     <strong>
                       {thinkingStep === 0
-                        ? 'Orquestrador analisando sua pergunta...'
+                        ? t.thinkingStage0Title
                         : thinkingStep === 1
-                          ? 'Pesquisando na base de conhecimento RAG...'
-                          : 'Especialista pensando e estruturando a resposta...'}
+                          ? t.thinkingStage1Title
+                          : t.thinkingStage2Title}
                     </strong>
                     <span
                       className={`thinking-step ${
                         thinkingStep === 0 ? 'thinking-step-active' : ''
                       }`}
                     >
-                      1. Classificando mercado (Brasil B3 vs. EUA NYSE/NASDAQ)
+                      {t.thinkingStep1}
                     </span>
                     <span
                       className={`thinking-step ${
                         thinkingStep === 1 ? 'thinking-step-active' : ''
                       }`}
                     >
-                      2. Recuperando documentos e regras relevantes no RAG
+                      {t.thinkingStep2}
                     </span>
                     <span
                       className={`thinking-step ${
                         thinkingStep === 2 ? 'thinking-step-active' : ''
                       }`}
                     >
-                      3. Sintetizando análise com o provedor {provider.toUpperCase()}
+                      {t.thinkingStep3} {provider.toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -912,7 +956,7 @@ export default function SuperAgentePage() {
             <input
               type="text"
               className="chat-input"
-              placeholder="Pergunte sobre como operar na B3 (Brasil), NYSE/NASDAQ (EUA), ou envie 👍 / 👎..."
+              placeholder={t.inputPlaceholder}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
             />
@@ -921,7 +965,7 @@ export default function SuperAgentePage() {
               className="btn btn-primary"
               disabled={isLoading || !inputText.trim()}
             >
-              {isLoading ? 'Analisando...' : 'Enviar'}
+              {isLoading ? t.sendingBtn : t.sendBtn}
             </button>
           </form>
         </section>
@@ -947,12 +991,12 @@ export default function SuperAgentePage() {
                 gap: '0.75rem',
               }}
             >
-              <h3>🔑 Configurar Motor de IA (Gemini Gratuito / BYOK)</h3>
+              <h3>{t.modalTitle}</h3>
               <button
                 type="button"
                 className="btn"
-                aria-label="Fechar modal"
-                title="Fechar"
+                aria-label={t.modalCloseBtn}
+                title={t.modalCloseBtn}
                 onClick={() => setShowSettingsModal(false)}
                 style={{ padding: '0.25rem 0.6rem', lineHeight: 1.2 }}
               >
@@ -960,16 +1004,11 @@ export default function SuperAgentePage() {
               </button>
             </div>
             <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-              Para que o <strong>Orquestrador</strong> e os{' '}
-              <strong>Agentes Especialistas (Brasil e EUA)</strong> analisem sua
-              pergunta com IA generativa em cima do RAG, informe uma chave de API
-              abaixo (ex.: chave gratuita do Google AI Studio em{' '}
-              <code>aistudio.google.com/apikey</code>) ou configure{' '}
-              <code>GEMINI_API_KEY</code> no arquivo <code>.env.local</code>.
+              {t.modalDesc}
             </p>
 
             <div className="form-field">
-              <label>Provedor de IA (LLMProviderStrategy)</label>
+              <label>{t.modalProviderLabel}</label>
               <select
                 value={provider}
                 onChange={(e) => {
@@ -1054,7 +1093,7 @@ export default function SuperAgentePage() {
                 className="btn"
                 onClick={() => setShowSettingsModal(false)}
               >
-                Fechar
+                {t.modalCloseBtn}
               </button>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button
@@ -1065,7 +1104,7 @@ export default function SuperAgentePage() {
                     setShowSettingsModal(false);
                   }}
                 >
-                  Limpar Chave Local
+                  {t.modalClearBtn}
                 </button>
                 <button
                   type="button"
@@ -1075,7 +1114,7 @@ export default function SuperAgentePage() {
                     setShowSettingsModal(false);
                   }}
                 >
-                  Salvar e Ativar IA
+                  {t.modalSaveBtn}
                 </button>
               </div>
             </div>

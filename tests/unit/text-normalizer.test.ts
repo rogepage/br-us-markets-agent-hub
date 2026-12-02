@@ -25,9 +25,11 @@ describe('TextNormalizer & Emoji Feedback (Evolved from cross-service utils.py)'
     expect(getFeedbackType('👎🏿')).toBe('negativo');
   });
 
-  it('detects gratitude messages', () => {
+  it('detects gratitude messages in PT, EN, and ES', () => {
     expect(isGratitudeMessage('Obrigado!')).toBe(true);
     expect(isGratitudeMessage('valeu')).toBe(true);
+    expect(isGratitudeMessage('Thank you!')).toBe(true);
+    expect(isGratitudeMessage('Muchas gracias!')).toBe(true);
     expect(isGratitudeMessage('Como comprar PETR4?')).toBe(false);
   });
 

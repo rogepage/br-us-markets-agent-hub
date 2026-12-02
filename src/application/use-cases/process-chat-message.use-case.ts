@@ -9,7 +9,7 @@ import type { ClockPort } from '../../domain/ports/outbound/clock.port';
 import type { ConversationMemoryPort } from '../../domain/ports/outbound/conversation-memory.port';
 import type { TelemetryPort } from '../../domain/ports/outbound/telemetry.port';
 import {
-  EDUCATIONAL_DISCLAIMER,
+  EDUCATIONAL_DISCLAIMERS,
   type IntentRoute,
 } from '../../domain/value-objects/market-scope';
 import { DEFAULT_PROVIDER_MODELS } from '../../domain/value-objects/request-context';
@@ -19,9 +19,9 @@ import {
   isThreadExpired,
 } from '../../domain/value-objects/text-normalizer';
 import {
-  GRATITUDE_FEEDBACK_REQUEST_MESSAGE,
-  OUT_OF_SCOPE_GUARDRAIL_MESSAGE,
-  WELCOME_GREETING_MESSAGE,
+  getLocalizedGratitudeMessage,
+  getLocalizedOutOfScopeMessage,
+  getLocalizedWelcomeMessage,
 } from '../../prompts';
 import type { MarketOrchestratorService } from '../orchestrator/market-orchestrator.service';
 import type { MarketSpecialistStrategy } from '../strategies/market-specialist.strategy';
@@ -101,7 +101,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
           llmGenerationMs: 0,
           totalMs: durationMs,
         },
-        disclaimer: EDUCATIONAL_DISCLAIMER,
+        disclaimer: EDUCATIONAL_DISCLAIMERS[input.context.locale],
       };
     }
 
@@ -160,8 +160,8 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
     // 4. Tratamento de saudações e agradecimentos (evoluindo o comportamento do cross-service)
     if (classification.route === 'GREETING_OR_FEEDBACK') {
       const replyText = isGratitudeMessage(trimmedMessage)
-        ? GRATITUDE_FEEDBACK_REQUEST_MESSAGE
-        : WELCOME_GREETING_MESSAGE;
+        ? getLocalizedGratitudeMessage(input.context.locale)
+        : getLocalizedWelcomeMessage(input.context.locale);
 
       const updatedThread = await this.memoryPort.appendMessages(
         input.context.sessionId,
@@ -205,7 +205,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
           llmGenerationMs: 0,
           totalMs: durationMs,
         },
-        disclaimer: EDUCATIONAL_DISCLAIMER,
+        disclaimer: EDUCATIONAL_DISCLAIMERS[input.context.locale],
         orchestratorReasoning: classification.reasoning,
         isLiveLLM: false,
       };
@@ -213,7 +213,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
 
     // 5. Tratamento de perguntas fora de escopo (Guardrail)
     if (classification.route === 'OUT_OF_SCOPE') {
-      const outOfScopeMsg = OUT_OF_SCOPE_GUARDRAIL_MESSAGE;
+      const outOfScopeMsg = getLocalizedOutOfScopeMessage(input.context.locale);
 
       const updatedThread = await this.memoryPort.appendMessages(
         input.context.sessionId,
@@ -269,7 +269,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
           llmGenerationMs: 0,
           totalMs: durationMs,
         },
-        disclaimer: EDUCATIONAL_DISCLAIMER,
+        disclaimer: EDUCATIONAL_DISCLAIMERS[input.context.locale],
         orchestratorReasoning: classification.reasoning,
         isLiveLLM: false,
       };
@@ -380,7 +380,7 @@ export class ProcessChatMessageUseCase implements ChatOrchestrationUseCasePort {
         orchestratorReviewMs,
         totalMs: durationMs,
       },
-      disclaimer: EDUCATIONAL_DISCLAIMER,
+      disclaimer: EDUCATIONAL_DISCLAIMERS[input.context.locale],
       orchestratorReasoning: classification.reasoning,
       reviewStatus,
       isLiveLLM: executionOutput.isLiveLLM ?? false,

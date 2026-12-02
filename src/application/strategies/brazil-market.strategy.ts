@@ -6,8 +6,8 @@ import type {
   MarketScope,
 } from '../../domain/value-objects/market-scope';
 import {
-  BRAZIL_SPECIALIST_SYSTEM_PROMPT,
   buildBrazilMarketUserPrompt,
+  buildBrazilSpecialistSystemPrompt,
 } from '../../prompts';
 import {
   buildContextualRagQuery,
@@ -56,7 +56,7 @@ export class BrazilMarketStrategy implements MarketSpecialistStrategy {
 
     const llmStart = performance.now();
     const llmResponse = await llmProvider.generateText({
-      systemPrompt: BRAZIL_SPECIALIST_SYSTEM_PROMPT,
+      systemPrompt: buildBrazilSpecialistSystemPrompt(input.context.locale),
       userPrompt,
       history: input.history,
       providerConfig: input.context.providerConfig,

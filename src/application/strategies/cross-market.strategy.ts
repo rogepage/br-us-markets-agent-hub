@@ -6,8 +6,8 @@ import type {
   MarketScope,
 } from '../../domain/value-objects/market-scope';
 import {
+  buildCrossMarketSystemPrompt,
   buildCrossMarketUserPrompt,
-  CROSS_MARKET_SYSTEM_PROMPT,
 } from '../../prompts';
 import {
   buildContextualRagQuery,
@@ -85,7 +85,7 @@ export class CrossMarketStrategy implements MarketSpecialistStrategy {
 
     const llmStart = performance.now();
     const llmResponse = await llmProvider.generateText({
-      systemPrompt: CROSS_MARKET_SYSTEM_PROMPT,
+      systemPrompt: buildCrossMarketSystemPrompt(input.context.locale),
       userPrompt,
       history: input.history,
       providerConfig: input.context.providerConfig,

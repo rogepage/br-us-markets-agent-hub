@@ -1,4 +1,4 @@
-import type { LLMProviderId } from './market-scope';
+import type { LLMProviderId, SupportedLocale } from './market-scope';
 
 export interface ProviderConfig {
   readonly provider: LLMProviderId;
@@ -11,6 +11,7 @@ export interface RequestContext {
   readonly requestId: string;
   readonly sessionId: string;
   readonly userId?: string;
+  readonly locale: SupportedLocale;
   readonly providerConfig: ProviderConfig;
   readonly timestamp: Date;
 }
@@ -38,6 +39,7 @@ export function createRequestContext(params: {
   requestId?: string;
   sessionId: string;
   userId?: string;
+  locale?: SupportedLocale;
   providerConfig?: Partial<ProviderConfig>;
   timestamp?: Date;
 }): RequestContext {
@@ -51,6 +53,7 @@ export function createRequestContext(params: {
       `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     sessionId: params.sessionId.trim(),
     userId: params.userId?.trim(),
+    locale: params.locale ?? 'pt-BR',
     providerConfig: Object.freeze({
       provider,
       model,
