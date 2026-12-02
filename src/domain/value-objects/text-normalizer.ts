@@ -36,6 +36,8 @@ export const GRATITUDE_TERMS = new Set<string>([
   'valew',
   'thanks',
   'thank you',
+  'gracias',
+  'muchas gracias',
   'grato',
   'grata',
 ]);
@@ -48,6 +50,13 @@ export const GREETING_TERMS = new Set<string>([
   'boa noite',
   'hello',
   'hi',
+  'hey',
+  'good morning',
+  'good afternoon',
+  'hola',
+  'buenos dias',
+  'buenas tardes',
+  'buenas noches',
   'opa',
   'e ai',
 ]);

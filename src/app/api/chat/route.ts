@@ -32,6 +32,7 @@ const ClientHistoryItemSchema = z.object({
 const ChatRequestSchema = z.object({
   sessionId: z.string().min(1, 'sessionId é obrigatório'),
   message: z.string().min(1, 'message é obrigatório').max(4000),
+  locale: z.enum(['pt-BR', 'en-US', 'es-ES']).optional().default('pt-BR'),
   forcedMarket: z.enum(['AUTO', 'BR', 'US', 'CROSS']).optional().default('AUTO'),
   enableResponseReview: z.boolean().optional(),
   clientHistory: z.array(ClientHistoryItemSchema).max(12).optional(),
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const {
       sessionId,
       message,
+      locale,
       forcedMarket,
       enableResponseReview,
       clientHistory,
@@ -79,6 +81,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const context = createRequestContext({
       requestId: incomingRequestId,
       sessionId,
+      locale,
       providerConfig,
     });
 

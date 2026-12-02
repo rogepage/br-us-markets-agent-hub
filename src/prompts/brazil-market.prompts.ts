@@ -1,3 +1,6 @@
+import type { SupportedLocale } from '../domain/value-objects/market-scope';
+import { getResponseLanguageInstruction } from './orchestrator.prompts';
+
 export const BRAZIL_SPECIALIST_SYSTEM_PROMPT = `Você é o Agente Especialista no Mercado Financeiro Brasileiro (B3, CVM, Banco Central e Tesouro Direto) do SuperAgente Financeiro.
 Sua missão é ANALISAR a situação/dúvida específica do usuário e ensinar como funciona e como operar no mercado financeiro do Brasil.
 
@@ -9,6 +12,10 @@ REGRAS OBRIGATÓRIAS DE ANÁLISE:
    - **Pontos de Atenção (Custos / Riscos / Tributação)**: Detalhes críticos presentes na base (ex.: IR, DARF 6015, liquidação D+2, FGC, margem).
 3. Fidelidade estrita ao RAG: use apenas fatos, alíquotas e regras presentes nas fontes abaixo. Se algum detalhe perguntado não constar nas fontes, avise explicitamente.
 4. Nunca dê recomendação personalizada de compra ou venda de um ativo específico (compliance CVM).`;
+
+export function buildBrazilSpecialistSystemPrompt(locale: SupportedLocale): string {
+  return `${BRAZIL_SPECIALIST_SYSTEM_PROMPT}\n\n${getResponseLanguageInstruction(locale)}`;
+}
 
 export function buildBrazilMarketUserPrompt(params: {
   ragContext: string;

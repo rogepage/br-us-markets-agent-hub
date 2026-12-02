@@ -275,4 +275,22 @@ describe('ChatOrchestrationUseCase — End-to-End Multi-Agent RAG, Memory TTL & 
     expect(reviewedReply.reviewStatus?.approved).toBe(true);
     expect(reviewedReply.timings?.orchestratorReviewMs).toBeGreaterThanOrEqual(1);
   });
+
+  it('supports multi-language responses and localized disclaimers/guardrails (pt-BR, en-US, es-ES)', async () => {
+    const container = createSuperAgenteContainer();
+
+    const enGreeting = await container.chatUseCase.execute({
+      context: createRequestContext({ sessionId: 'sess_en', locale: 'en-US' }),
+      messageText: 'Hello',
+    });
+    expect(enGreeting.message).toContain('Financial SuperAgent');
+    expect(enGreeting.disclaimer).toContain('Strictly educational content');
+
+    const esOutOfScope = await container.chatUseCase.execute({
+      context: createRequestContext({ sessionId: 'sess_es', locale: 'es-ES' }),
+      messageText: 'Quiero una receta de pastel de chocolate',
+    });
+    expect(esOutOfScope.route).toBe('OUT_OF_SCOPE');
+    expect(esOutOfScope.disclaimer).toContain('Contenido estrictamente educativo');
+  });
 });

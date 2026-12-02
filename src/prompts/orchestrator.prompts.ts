@@ -1,3 +1,53 @@
+import type { SupportedLocale } from '../domain/value-objects/market-scope';
+
+export function getResponseLanguageInstruction(locale: SupportedLocale): string {
+  switch (locale) {
+    case 'en-US':
+      return 'LANGUAGE RULE: You MUST write your entire response in natural, clear **English (US)**, even though the retrieved RAG reference documents are in Portuguese. Keep official market terms and tickers accurate (e.g., B3, PETR4F, DARF, NYSE, NASDAQ, PDT Rule, W-8BEN).';
+    case 'es-ES':
+      return 'REGLA DE IDIOMA: DEBES redactar toda tu respuesta en **Español** claro y natural, aunque los documentos de referencia RAG estén en portugués. Mantén con precisión los términos técnicos y tickers oficiales (ej.: B3, PETR4F, DARF, NYSE, NASDAQ, Regla PDT, W-8BEN).';
+    case 'pt-BR':
+    default:
+      return 'REGRA DE IDIOMA: Redija toda a resposta em **Português Brasileiro (pt-BR)** claro e didático.';
+  }
+}
+
+export function getLocalizedWelcomeMessage(locale: SupportedLocale): string {
+  switch (locale) {
+    case 'en-US':
+      return 'Hello! I am the **Financial SuperAgent (BR & US)**. I can answer questions about how the **Brazilian Financial Market (B3 🇧🇷)** and the **US Financial Market (NYSE/NASDAQ/CME 🇺🇸)** work and how to trade in them, as well as **cross-market comparisons 🌐**.\n\n💡 *To end the current session/context, please rate the conversation with 👍 or 👎.*\n\nExamples of what you can ask:\n- *"How do standard lots and the fractional market work on B3?"*\n- *"What is the US$ 25,000 PDT (Pattern Day Trader) rule?"*\n- *"What is the difference between investing via BDRs on B3 vs. opening a direct US brokerage account?"*';
+    case 'es-ES':
+      return '¡Hola! Soy el **SuperAgente Financiero (BR & US)**. Puedo responder dudas sobre cómo funciona y cómo operar en el **Mercado Financiero Brasileño (B3 🇧🇷)**, en el **Mercado Financiero Estadounidense (NYSE/NASDAQ/CME 🇺🇸)** o hacer **comparativas entre ambos mercados 🌐**.\n\n💡 *Para cerrar la sesión/contexto actual, es necesario evaluar la conversación con 👍 o 👎.*\n\nEjemplos de lo que puedes preguntar:\n- *"¿Cómo funcionan el lote estándar y el mercado fraccionario en la B3?"*\n- *"¿Qué es la regla PDT (Pattern Day Trader) de US$ 25.000 en EE. UU.?"*\n- *"¿Cuál es la diferencia entre invertir mediante BDR en B3 o abrir cuenta directa en EE. UU.?"*';
+    case 'pt-BR':
+    default:
+      return WELCOME_GREETING_MESSAGE;
+  }
+}
+
+export function getLocalizedGratitudeMessage(locale: SupportedLocale): string {
+  switch (locale) {
+    case 'en-US':
+      return 'Glad to help! Please rate my assistance to close this session/context: send 👍 if you liked it or 👎 if it needs improvement.';
+    case 'es-ES':
+      return '¡Me alegra ayudarte! Por favor, evalúa mi atención para cerrar esta sesión/contexto: envía 👍 si te gustó o 👎 si se puede mejorar.';
+    case 'pt-BR':
+    default:
+      return GRATITUDE_FEEDBACK_REQUEST_MESSAGE;
+  }
+}
+
+export function getLocalizedOutOfScopeMessage(locale: SupportedLocale): string {
+  switch (locale) {
+    case 'en-US':
+      return 'I am a specialist dedicated exclusively to the **Brazilian Financial Market (B3)** and the **US Financial Market (NYSE/NASDAQ/CME)**.\n\nI cannot answer questions outside this scope, but I can help you with topics such as:\n- Trading Stocks, FIIs, ETFs, BDRs, Options, and Futures (`WIN`/`WDO`) on **B3 🇧🇷**\n- Trading Stocks, ETFs, REITs, Options, Futures, PDT Rule, and `W-8BEN` in the **US 🇺🇸**\n- Operational and tax comparisons between **Brazil and the United States 🌐**';
+    case 'es-ES':
+      return 'Soy un especialista dedicado exclusivamente al **Mercado Financiero Brasileño (B3)** y al **Mercado Financiero Estadounidense (NYSE/NASDAQ/CME)**.\n\nNo puedo responder preguntas fuera de este alcance, pero puedo ayudarte con temas como:\n- Operativa de Acciones, FIIs, ETFs, BDRs, Opciones y Futuros (`WIN`/`WDO`) en **B3 🇧🇷**\n- Operativa de Stocks, ETFs, REITs, Options, Futures, Regla PDT y `W-8BEN` en **EE. UU. 🇺🇸**\n- Comparativas operativas y fiscales entre **Brasil y Estados Unidos 🌐**';
+    case 'pt-BR':
+    default:
+      return OUT_OF_SCOPE_GUARDRAIL_MESSAGE;
+  }
+}
+
 export const ORCHESTRATOR_INTENT_CLASSIFIER_SYSTEM_PROMPT = `Você é o Agente Orquestrador (Supervisor) do SuperAgente Financeiro (Brasil 🇧🇷 & EUA 🇺🇸).
 Sua única tarefa nesta etapa é classificar a intenção da mensagem do usuário em exatamente UMA das etiquetas canônicas abaixo:
 
