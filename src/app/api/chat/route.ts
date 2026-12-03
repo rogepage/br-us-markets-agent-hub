@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { DomainError } from '../../../domain/errors/domain-errors';
+import { DomainError, RateLimitExceededError } from '../../../domain/errors/domain-errors';
 import { createRequestContext } from '../../../domain/value-objects/request-context';
 import { getAppContainer } from '../../../infrastructure/di/container';
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.headers.get('x-real-ip')?.trim() || 'unknown-ip';
+}
 
 const ClientHistoryItemSchema = z.object({
   id: z.string(),
@@ -95,6 +103,29 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }));
 
     const container = getAppContainer();
+    const clientIp = getClientIp(req);
+    const rateCheck = await container.rateLimiterPort.consume(`chat:${clientIp}`);
+    if (!rateCheck.allowed) {
+      const rateErr = new RateLimitExceededError(rateCheck.retryAfterSeconds);
+      return NextResponse.json(
+        {
+          requestId: context.requestId,
+          error: {
+            code: rateErr.code,
+            message: rateErr.message,
+          },
+        },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateCheck.retryAfterSeconds),
+            'X-RateLimit-Limit': String(rateCheck.limit),
+            'X-RateLimit-Remaining': '0',
+          },
+        }
+      );
+    }
+
     const reply = await container.chatUseCase.execute({
       context,
       messageText: message,
@@ -107,6 +138,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       status: 200,
       headers: {
         'X-Request-ID': reply.requestId,
+        'X-RateLimit-Limit': String(rateCheck.limit),
+        'X-RateLimit-Remaining': String(rateCheck.remaining),
       },
     });
   } catch (error: unknown) {

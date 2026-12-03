@@ -62,3 +62,17 @@ export class LLMProviderUnavailableError extends DomainError {
     this.provider = provider;
   }
 }
+
+export class RateLimitExceededError extends DomainError {
+  public readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super(
+      'RATE_LIMIT_EXCEEDED',
+      `Muitas requisições em sequência. Por favor, aguarde ${retryAfterSeconds}s antes de enviar uma nova pergunta.`,
+      429
+    );
+    this.name = 'RateLimitExceededError';
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}

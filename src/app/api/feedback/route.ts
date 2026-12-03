@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { DomainError } from '../../../domain/errors/domain-errors';
+import { DomainError, RateLimitExceededError } from '../../../domain/errors/domain-errors';
 import { createRequestContext } from '../../../domain/value-objects/request-context';
 import { getAppContainer } from '../../../infrastructure/di/container';
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.headers.get('x-real-ip')?.trim() || 'unknown-ip';
+}
 
 const FeedbackRequestSchema = z.object({
   sessionId: z.string().min(1, 'sessionId é obrigatório'),
@@ -34,9 +42,42 @@ const FeedbackRequestSchema = z.object({
   questionSnippet: z.string().optional(),
 });
 
-export async function GET(): Promise<NextResponse> {
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  const adminToken = process.env.ADMIN_METRICS_TOKEN?.trim();
+  const authHeader = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim();
+  const queryToken = req.nextUrl.searchParams.get('token')?.trim();
+  const providedToken = authHeader || queryToken;
+
+  if (adminToken && providedToken !== adminToken) {
+    return NextResponse.json(
+      {
+        error: {
+          code: 'UNAUTHORIZED',
+          message: 'Token administrativo inválido ou ausente para consultar métricas detalhadas.',
+        },
+      },
+      { status: 401 }
+    );
+  }
+
   const container = getAppContainer();
   const metrics = await container.telemetryPort.getFeedbackMetrics();
+
+  // Sem ADMIN_METRICS_TOKEN configurado, oculta dados individuais (sessionId/questionSnippet) por privacidade
+  if (!adminToken) {
+    return NextResponse.json(
+      {
+        total: metrics.total,
+        positivo: metrics.positivo,
+        negativo: metrics.negativo,
+        satisfactionRatePercent: metrics.satisfactionRatePercent,
+        byAttendant: metrics.byAttendant,
+        byRoute: metrics.byRoute,
+      },
+      { status: 200 }
+    );
+  }
+
   return NextResponse.json(metrics, { status: 200 });
 }
 
@@ -70,6 +111,31 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     });
 
     const container = getAppContainer();
+    const clientIp = getClientIp(req);
+    const rateCheck = await container.rateLimiterPort.consume(
+      `feedback:${clientIp}`,
+      30,
+      60_000
+    );
+    if (!rateCheck.allowed) {
+      const rateErr = new RateLimitExceededError(rateCheck.retryAfterSeconds);
+      return NextResponse.json(
+        {
+          requestId: context.requestId,
+          error: {
+            code: rateErr.code,
+            message: rateErr.message,
+          },
+        },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateCheck.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const result = await container.feedbackUseCase.execute({
       context,
       feedbackTextOrEmoji: data.feedback,

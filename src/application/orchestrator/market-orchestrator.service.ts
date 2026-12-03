@@ -10,6 +10,7 @@ import type {
 } from '../../domain/value-objects/market-scope';
 import type { ProviderConfig } from '../../domain/value-objects/request-context';
 import {
+  detectPromptInjection,
   isFeedbackEmoji,
   isGratitudeMessage,
   isGreetingMessage,
@@ -304,6 +305,16 @@ export class MarketOrchestratorService {
     forcedMarket?: ForcedMarketMode;
   }): Promise<IntentClassificationResult> {
     const raw = params.messageText.trim();
+
+    // 0. Guardrail de segurança: bloqueia tentativas de Prompt Injection / Jailbreak antes de gastar tokens
+    if (detectPromptInjection(raw)) {
+      return {
+        route: 'OUT_OF_SCOPE',
+        confidence: 1.0,
+        reasoning:
+          'Bloqueio de segurança: tentativa de manipulação de instruções (Prompt Injection) detectada.',
+      };
+    }
 
     // 1. Emojis de feedback (👍 / 👎) ou agradecimentos/saudações curtas
     if (

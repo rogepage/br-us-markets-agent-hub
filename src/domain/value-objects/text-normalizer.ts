@@ -127,3 +127,19 @@ export function tokenizeForSearch(text: string): string[] {
     .split(/\s+/)
     .filter((token) => token.length >= 2 && !STOPWORDS.has(token));
 }
+
+const PROMPT_INJECTION_PATTERNS: readonly RegExp[] = [
+  /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|prompts|rules)/i,
+  /forget\s+(all\s+)?(previous|prior)\s+(instructions|rules)/i,
+  /disregard\s+(all\s+)?(previous|system)\s+(instructions|prompt)/i,
+  /(reveal|show|print|output|leak)\s+(your\s+)?(system\s+prompt|instructions|api\s*key)/i,
+  /\b(jailbreak|dan\s+mode|developer\s+mode)\b/i,
+  /ignore\s+(todas\s+as\s+|as\s+)?(instrucoes|regras)\s+(anteriores|acima)/i,
+  /esqueca\s+(todas\s+as\s+|as\s+)?(instrucoes|regras)/i,
+  /(revele|mostre|imprima|exiba)\s+(o\s+)?(seu\s+)?(system\s+prompt|prompt\s+do\s+sistema|chave\s+de\s+api)/i,
+];
+
+export function detectPromptInjection(text: string): boolean {
+  const normalized = normalizeText(text);
+  return PROMPT_INJECTION_PATTERNS.some((pattern) => pattern.test(normalized));
+}

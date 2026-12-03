@@ -13,6 +13,7 @@ import type { ConversationMemoryPort } from '../../domain/ports/outbound/convers
 import type { EmbeddingProviderPort } from '../../domain/ports/outbound/embedding-provider.port';
 import type { KnowledgeRetrieverPort } from '../../domain/ports/outbound/knowledge-retriever.port';
 import type { LLMProviderStrategyFactoryPort } from '../../domain/ports/outbound/llm-provider.port';
+import type { RateLimiterPort } from '../../domain/ports/outbound/rate-limiter.port';
 import type { TelemetryPort } from '../../domain/ports/outbound/telemetry.port';
 import { SystemClockAdapter } from '../adapters/clock/system-clock.adapter';
 import { GeminiEmbeddingAdapter } from '../adapters/llm/gemini-embedding.adapter';
@@ -20,12 +21,14 @@ import { LLMProviderStrategyFactory } from '../adapters/llm/llm-provider-strateg
 import { InMemoryConversationMemoryAdapter } from '../adapters/memory/in-memory-conversation.adapter';
 import { loadKnowledgeItemsFromDisk } from '../adapters/rag/file-knowledge-loader';
 import { HybridInMemoryRetrieverAdapter } from '../adapters/rag/hybrid-in-memory-retriever.adapter';
+import { InMemorySlidingWindowRateLimiterAdapter } from '../adapters/security/in-memory-rate-limiter.adapter';
 import { StructuredLoggerTelemetryAdapter } from '../adapters/telemetry/structured-logger-telemetry.adapter';
 
 export interface SuperAgenteContainer {
   readonly clockPort: ClockPort;
   readonly telemetryPort: TelemetryPort;
   readonly memoryPort: ConversationMemoryPort;
+  readonly rateLimiterPort: RateLimiterPort;
   readonly embeddingProviderPort: EmbeddingProviderPort;
   readonly knowledgeRetrieverPort: KnowledgeRetrieverPort;
   readonly llmStrategyFactory: LLMProviderStrategyFactoryPort;
@@ -39,6 +42,7 @@ export interface CreateContainerOverrides {
   readonly clockPort?: ClockPort;
   readonly telemetryPort?: TelemetryPort;
   readonly memoryPort?: ConversationMemoryPort;
+  readonly rateLimiterPort?: RateLimiterPort;
   readonly embeddingProviderPort?: EmbeddingProviderPort;
   readonly knowledgeRetrieverPort?: KnowledgeRetrieverPort;
   readonly llmStrategyFactory?: LLMProviderStrategyFactoryPort;
@@ -60,6 +64,10 @@ export function createSuperAgenteContainer(
     overrides.telemetryPort ?? new StructuredLoggerTelemetryAdapter();
   const memoryPort =
     overrides.memoryPort ?? new InMemoryConversationMemoryAdapter();
+  const rateLimitMax = Number(process.env.RATE_LIMIT_MAX_REQUESTS) || 20;
+  const rateLimiterPort =
+    overrides.rateLimiterPort ??
+    new InMemorySlidingWindowRateLimiterAdapter(clockPort, rateLimitMax, 60_000);
   const embeddingProviderPort =
     overrides.embeddingProviderPort ?? new GeminiEmbeddingAdapter();
 
@@ -116,6 +124,7 @@ export function createSuperAgenteContainer(
     clockPort,
     telemetryPort,
     memoryPort,
+    rateLimiterPort,
     embeddingProviderPort,
     knowledgeRetrieverPort,
     llmStrategyFactory,
